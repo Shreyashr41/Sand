@@ -1,0 +1,22 @@
+# SandVision runtime & test dependencies
+# Verified against Python 3.15.2 (invoked as `py`)
+
+# Computer vision & imaging
+opencv-python>=5.1.0
+Pillow>=13.0.0
+
+# Numerics & tabular data
+numpy>=2.5.5
+pandas>=3.1.2
+
+# Configuration
+PyYAML>=6.0.4
+
+# Perceptual hashing (dataset duplicate detection)
+ImageHash>=4.3.2
+
+# Reporting / charts
+matplotlib>=3.11.2
+
+# Testing
+pytest>=9.2.0

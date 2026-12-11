@@ -1,0 +1,44 @@
+﻿project_name: "SandVision"
+dataset_version: "1.0.0"
+raw_images_dir: "Raw Images"
+excluded_dirs: ["Mix", "All photos sand"]
+categories:
+  - {id: 0, name: "53 M", size_microns: 53}
+  - {id: 1, name: "75 M", size_microns: 75}
+  - {id: 2, name: "106 M", size_microns: 106}
+  - {id: 3, name: "150 M", size_microns: 150}
+  - {id: 4, name: "212 M", size_microns: 212}
+  - {id: 5, name: "425 M", size_microns: 425}
+  - {id: 6, name: "600 M", size_microns: 600}
+  - {id: 7, name: "850 M", size_microns: 850}
+  - {id: 8, name: "1700 M", size_microns: 1700}
+supported_extensions: [".jpg", ".jpeg", ".png", ".webp"]
+grid:
+  rows: 9
+  columns: 7
+  cell_width_inches: 1.0
+  cell_height_inches: 1.0
+outputs:
+  processed_dir: "dataset/processed"
+  review_dir: "dataset/review"
+  manifests_dir: "dataset/manifests"
+  splits_dir: "dataset/splits"
+  duplicates_dir: "dataset/duplicates"
+  preprocessing_report: "outputs/reports/results.csv"
+validation:
+  min_width: 256
+  min_height: 256
+  max_width: 12000
+  max_height: 12000
+  min_aspect_ratio: 0.4
+  max_aspect_ratio: 2.5
+  allowed_channels: [1, 3, 4]
+  min_file_size_bytes: 10240
+duplicates:
+  phash_size: 8
+  max_hamming_distance: 6
+splitting:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42

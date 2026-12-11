@@ -1,0 +1,38 @@
+# Project Log (Append-Only)
+
+- **2026-12-11T14:05+05:30 | Open Code (`opencode/big-pickle`) | Initial 7x9 pipeline implementation | PASS**
+  - Files: `config/settings.yaml`, `src/*.py`, `tests/*.py`, `README.md`, `.gitignore`
+  - Verified: `py -m unittest discover -s tests -v` (21 tests OK).
+- **2026-12-11T14:09+05:30 | Antigravity / Batch Run | Full batch & visual verification (`--save-debug-all`) | PASS (QC refinement needed)**
+  - Result: 259 total -> 257 processed (AR 1.2629–1.3093), 2 review (`106 M/IMG20261028151631.jpg`, `106 M/IMG20261028152241.jpg`).
+  - Finding: Empty grid sheet `106 M/IMG20261028151631.jpg` (`sand_fraction=0.022`) failed via `aspect_ratio_out_of_range` (`9x7` landscape) instead of `no_sand_detected`.
+- **2026-12-11T14:16+05:30 | Open Code (`opencode/big-pickle`) | Refine QC sand threshold (`0.035`) and orientation-independent aspect check | PASS**
+  - Files: `config/settings.yaml`, `src/config.py`, `src/quality_control.py`, `tests/test_crosshair_detector.py`
+  - Verified: `py -m unittest discover -s tests -v` (24 tests OK).
+- **2026-12-11T14:19+05:30 | Batch Run (`py -m src.main`) | Re-run full 259-image pipeline & report verification | PASS**
+  - Outputs: `dataset/processed/` (257), `dataset/review/106 M/` (2: `IMG20261028151631.jpg` -> `no_sand_detected`, `IMG20261028152241.jpg` -> `detection_failed;crop_failed`), `outputs/reports/summary.json`, `outputs/reports/results.csv`.
+- **2026-12-11T20:10+05:30 | Orchestrator | Initialize memory files (`session.md`, `log.md`) under new workflow rules | PASS**
+  - Files: `session.md`, `log.md`.
+- **2026-12-11T20:17+05:30 | Open Code (`opencode/big-pickle`) | Step 1: Read-only repo/dependency/EXIF inspection & baseline scaffold check | PASS**
+  - Verified: `py -m unittest discover -s tests -v` (24/24 OK); `Raw Images/` has exact 9 micron dirs (259 `.jpg`); EXIF `OPPO K13 5G` 3072x4096 Orientation=1, no `capture_session_id`; `pandas 3.1.2`, `matplotlib 3.11.2`, `pytest 9.2.0` installed; `imagehash` missing.
+- **2026-12-11T20:18+05:30 | Antigravity (`gemini-4-hydrogen`) | Step 2 Plan: Module 0 architecture & test plan designed | PASS**
+  - Defined Steps 2–9 covering `config/dataset.yaml`, `src/dataset_manager/` (`config`, `scanner`, `metadata`, `validator`, `duplicate`, `splitter`, `reporter`, `__main__`), `tests/test_dataset_manager.py`, and `README.md`.
+- **2026-12-11T20:20+05:30 | Open Code (`opencode/big-pickle`) | Step 2: Install ImageHash (`4.3.2`), create `requirements.txt`, scaffold regression | PASS**
+  - Files: `requirements.txt`
+  - Verified: `py -m unittest discover -s tests -v` (24/24 OK), `py -m pytest -v` (24 passed).
+- **2026-12-11T20:23+05:30 | Open Code (`opencode/big-pickle`) | Step 3: Implement `config/dataset.yaml`, `src/dataset_manager/config.py`, and config tests | PASS**
+  - Files: `config/dataset.yaml`, `src/dataset_manager/__init__.py`, `src/dataset_manager/config.py`, `tests/test_dataset_manager.py`
+  - Verified: `py -m pytest -v` (32 passed), `py -m unittest discover -s tests -v` (32 OK).
+- **2026-12-11T20:25+05:30 | Orchestrator | User checkpoint rule: Stop upon completing Module 0; do not proceed to Module 1+ until instructed | ACKNOWLEDGED**
+- **2026-12-11T20:32+05:30 | Open Code (`opencode/big-pickle`) | Step 4: Implement `scanner.py`, `metadata.py`, `validator.py` and tests | PASS**
+  - Files: `src/dataset_manager/scanner.py`, `src/dataset_manager/metadata.py`, `src/dataset_manager/validator.py`, `src/dataset_manager/__init__.py`, `tests/test_dataset_manager.py`
+  - Verified: `py -m pytest -v` (43 passed), `py -m unittest discover -s tests -v` (43 OK).
+- **2026-12-11T20:41+05:30 | Open Code (`opencode/big-pickle`) | Step 5: Implement `duplicate.py` (SHA-256 + pHash) and duplicate tests | PASS**
+  - Files: `src/dataset_manager/duplicate.py`, `src/dataset_manager/__init__.py`, `tests/test_dataset_manager.py`
+  - Verified: `py -m pytest -v` (47 passed), `py -m unittest discover -s tests -v` (47 OK).
+- **2026-12-11T20:47+05:30 | Open Code (`opencode/big-pickle`) | Step 6: Implement `splitter.py`, manifest writers in `reporter.py`, and split/manifest tests | PASS**
+  - Files: `src/dataset_manager/metadata.py`, `src/dataset_manager/splitter.py`, `src/dataset_manager/reporter.py`, `src/dataset_manager/__init__.py`, `tests/test_dataset_manager.py`
+  - Verified: `py -m pytest -v` (55 passed), `py -m unittest discover -s tests -v` (55 OK).
+- **2026-12-11T20:55+05:30 | Open Code (`opencode/big-pickle`) | Step 7: Complete `reporter.py` summary/charts, CLI `__main__.py`, and integration tests | PASS**
+  - Files: `src/dataset_manager/reporter.py`, `src/dataset_manager/__main__.py`, `src/dataset_manager/__init__.py`, `tests/test_dataset_manager.py`
+  - Verified: `py -m pytest -q` (61 passed), `py -m unittest discover -s tests` (61 OK), `py -m src.dataset_manager scan` (259 supported files across 9 categories).
