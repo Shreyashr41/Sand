@@ -1,0 +1,71 @@
+# Sand Incubin - distance-invariant 7x9 sand grid pipeline
+# All paths are resolved relative to the project root (the parent of config/).
+
+# ---------------------------------------------------------------------------
+# Input (only this folder is processed)
+# ---------------------------------------------------------------------------
+raw_images_dir: "Raw Images"
+
+# Only these direct sub-folders of raw_images_dir are scanned.
+categories:
+  - "53 M"
+  - "75 M"
+  - "106 M"
+  - "150 M"
+  - "212 M"
+  - "425 M"
+  - "600 M"
+  - "850 M"
+  - "1700 M"
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+processed_dir: "dataset/processed"
+review_dir: "dataset/review"
+reports_dir: "outputs/reports"
+debug_dir: "outputs/debug"
+
+# ---------------------------------------------------------------------------
+# 7x9 crosshair-quad detection
+# ---------------------------------------------------------------------------
+min_area_fraction: 0.02
+max_area_fraction: 0.98
+
+# Pass 1 (fast, down-scaled).
+crosshair_max_dim: 1024
+crosshair_radii_px: [11, 7, 5, 16, 24]
+
+# Pass 2 fallback (only used when pass 1 finds no valid quad).
+crosshair_highres_max_dim: 2048
+crosshair_highres_radii_px: [8, 6, 5]
+
+crosshair_nms_radius_px: 55
+crosshair_max_peaks: 16
+
+crosshair_min_norm_response: 60.0
+crosshair_max_ink_gray: 95.0
+crosshair_min_blue_diff: 8.0
+
+crosshair_max_aspect_ratio: 2.0
+crosshair_min_angle_deg: 72.0
+crosshair_max_angle_deg: 108.0
+
+# Detection uses no extra margin: the 4 blue "+" marks sit right on the box.
+crosshair_margin_fraction: 0.0
+# Cropping expands by a tiny safe margin so the "+" marks stay visible.
+safe_margin_fraction: 0.015
+
+# ---------------------------------------------------------------------------
+# Quality control
+# ---------------------------------------------------------------------------
+auto_accept_confidence: 0.55
+min_sand_fraction: 0.035
+max_near_white_fraction: 0.85
+qc_min_aspect_ratio: 1.05
+qc_max_aspect_ratio: 1.55
+
+# ---------------------------------------------------------------------------
+# Encoding
+# ---------------------------------------------------------------------------
+jpeg_quality: 95
