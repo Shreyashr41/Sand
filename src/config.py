@@ -1,16 +1,19 @@
-"""Configuration loading for the sand-grid pipeline.
+﻿"""Configuration loading for the sand-grid pipeline.
 
 The YAML file is intentionally flat so that every value maps directly onto a
 :class:`Settings` attribute.  Defaults in the dataclass mirror
 ``config/settings.yaml`` so the pipeline remains usable even when no config file
 is supplied.
+
+Module 1 extends this with typed nested config sections (acquisition, grid,
+geometry, calibration, quality, output) while preserving all legacy flat keys.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
 import yaml
 
@@ -25,6 +28,111 @@ DEFAULT_CATEGORIES: tuple[str, ...] = (
     "850 M",
     "1700 M",
 )
+
+
+def _coerce_list(value: Any, *, cast: type) -> list:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        value = [part.strip() for part in value.split(",") if part.strip()]
+    if not isinstance(value, Iterable):
+        raise TypeError(f"Expected a list, got {type(value)!r}")
+    return [cast(item) for item in value]
+
+
+def _build_dc(cls: type[Any], data: Any) -> Any:
+    """Build a dataclass from a mapping, ignoring unknown keys."""
+
+    if not isinstance(data, Mapping):
+        return cls()
+    valid = {f.name for f in fields(cls)}
+    kwargs: dict[str, Any] = {}
+    for key, value in data.items():
+        if key not in valid:
+            continue
+        kwargs[key] = value
+    return cls(**kwargs)
+
+
+@dataclass
+class AcquisitionConfig:
+    """Image acquisition / reader options (Module 1.1)."""
+
+    supported_formats: list[str] = field(
+        default_factory=lambda: [".jpg", ".jpeg", ".png", ".webp"]
+    )
+    exif_transpose: bool = False
+
+
+@dataclass
+class GridPhysicalConfig:
+    """Physical 7x9 reference grid dimensions (Module 1)."""
+
+    columns: int = 7
+    rows: int = 9
+    cell_width_mm: float = 25.4
+    cell_height_mm: float = 25.4
+    physical_width_mm: float = 177.8
+    physical_height_mm: float = 228.6
+
+
+@dataclass
+class GeometryConfig:
+    """Geometric correction / homography validation options (Module 1.2)."""
+
+    perspective_correction: bool = True
+    subpixel_refinement: bool = True
+    preserve_aspect_ratio: bool = True
+    reference_aspect_ratio: float = 0.7778
+    min_edge_length_px: float = 20.0
+    max_opposite_edge_ratio: float = 1.65
+    max_homography_cond: float = 1000000.0
+
+
+@dataclass
+class CalibrationConfig:
+    """Scale calibration options (Module 1.3)."""
+
+    enabled: bool = True
+    warn_on_low_resolution: bool = True
+    min_recommended_pixels_per_smallest_particle: float = 2.0
+    max_nonuniform_scaling_fraction: float = 0.08
+    min_valid_ppi: float = 10.0
+    max_valid_ppi: float = 20000.0
+
+
+@dataclass
+class QualityConfig:
+    """Image quality gate options (Module 1.5)."""
+
+    # Gates stay disabled for a bare ``Settings()`` so Phase 1's
+    # ``SandFractionThresholdTests`` (flat two-tone synthetic crop) remains
+    # backward compatible.  ``config/settings.yaml`` explicitly enables all
+    # three gates, so ``load_settings()`` / ``assess_image_quality(cfg=None)``
+    # apply the full Module 1.5 validation.
+    blur_detection: bool = False
+    exposure_detection: bool = False
+    contrast_detection: bool = False
+    min_laplacian_variance: float = 8.0
+    min_brightness: float = 40.0
+    max_brightness: float = 235.0
+    min_contrast_std: float = 8.0
+    underexposed_threshold: int = 35
+    max_underexposed_fraction: float = 0.50
+    overexposed_threshold: int = 245
+    max_overexposed_fraction: float = 0.50
+
+
+@dataclass
+class OutputOptionsConfig:
+    """Module 1 output/debug/manifest options."""
+
+    save_debug_images: bool = True
+    save_structured_debug: bool = False
+    save_calibration_metadata: bool = True
+    preserve_originals: bool = True
+    calibration_dir: str = "dataset/calibration"
+    manifests_dir: str = "dataset/manifests"
 
 
 @dataclass
@@ -71,6 +179,15 @@ class Settings:
     # Encoding.
     jpeg_quality: int = 95
 
+    # Module 1 nested config sections (backward-compatible additions).
+    acquisition: AcquisitionConfig = field(default_factory=AcquisitionConfig)
+    grid: GridPhysicalConfig = field(default_factory=GridPhysicalConfig)
+    geometry: GeometryConfig = field(default_factory=GeometryConfig)
+    calibration: CalibrationConfig = field(default_factory=CalibrationConfig)
+    quality: QualityConfig = field(default_factory=QualityConfig)
+    output: OutputOptionsConfig = field(default_factory=OutputOptionsConfig)
+    dataset_config_path: str = "config/dataset.yaml"
+
     # Directory the relative paths are resolved against.  Not read from YAML.
     base_dir: str = field(default=".", compare=False, repr=False)
 
@@ -103,6 +220,26 @@ class Settings:
     def debug_path(self) -> Path:
         return self.path_for("debug_dir")
 
+    @property
+    def calibration_path(self) -> Path:
+        return self.path_for_output(self.output.calibration_dir)
+
+    @property
+    def manifests_path(self) -> Path:
+        return self.path_for_output(self.output.manifests_dir)
+
+    @property
+    def dataset_config_file_path(self) -> Path:
+        return self.path_for("dataset_config_path")
+
+    def path_for_output(self, value: str | Path) -> Path:
+        """Resolve an output path relative to ``base_dir`` unless absolute."""
+
+        path = Path(value)
+        if path.is_absolute():
+            return path
+        return Path(self.base_dir) / path
+
     def with_overrides(self, **overrides: Any) -> "Settings":
         """Return a copy with selected fields replaced."""
 
@@ -125,16 +262,6 @@ class Settings:
         """Load settings, using ``config/settings.yaml`` by default."""
 
         return load_settings(config_path)
-
-
-def _coerce_list(value: Any, *, cast: type) -> list:
-    if value is None:
-        return []
-    if isinstance(value, str):
-        value = [part.strip() for part in value.split(",") if part.strip()]
-    if not isinstance(value, Iterable):
-        raise TypeError(f"Expected a list, got {type(value)!r}")
-    return [cast(item) for item in value]
 
 
 def load_settings(config_path: str | Path | None = None) -> Settings:
@@ -169,8 +296,32 @@ def load_settings(config_path: str | Path | None = None) -> Settings:
         if key in kwargs:
             kwargs[key] = _coerce_list(kwargs[key], cast=int)
 
+    # Parse nested Module 1 sections (dicts) into typed dataclasses.
+    if "acquisition" in kwargs:
+        kwargs["acquisition"] = _build_dc(AcquisitionConfig, kwargs["acquisition"])
+    if "grid" in kwargs:
+        kwargs["grid"] = _build_dc(GridPhysicalConfig, kwargs["grid"])
+    if "geometry" in kwargs:
+        kwargs["geometry"] = _build_dc(GeometryConfig, kwargs["geometry"])
+    if "calibration" in kwargs:
+        kwargs["calibration"] = _build_dc(CalibrationConfig, kwargs["calibration"])
+    if "quality" in kwargs:
+        kwargs["quality"] = _build_dc(QualityConfig, kwargs["quality"])
+    if "output" in kwargs:
+        kwargs["output"] = _build_dc(OutputOptionsConfig, kwargs["output"])
+
     base_dir = path.resolve().parent.parent
     return Settings(base_dir=str(base_dir), **kwargs)
 
 
-__all__ = ["DEFAULT_CATEGORIES", "Settings", "load_settings"]
+__all__ = [
+    "AcquisitionConfig",
+    "CalibrationConfig",
+    "DEFAULT_CATEGORIES",
+    "GeometryConfig",
+    "GridPhysicalConfig",
+    "OutputOptionsConfig",
+    "QualityConfig",
+    "Settings",
+    "load_settings",
+]

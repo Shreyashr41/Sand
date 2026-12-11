@@ -48,5 +48,29 @@
   - Verified: `py -m pytest -v` (64 passed), `py -m unittest discover -s tests -v` (64 OK, EXITCODE=0), `py -m src.dataset_manager all` (259 valid, 257 processed / 2 review, 0 exact / 288 near pairs, train=178 / val=39 / test=42 across 163 groups), `py -m src.main --dry-run` (259 total, 257 processed, 2 review, 0 errors); SHA-256 source directory snapshot identical (`Raw Images/` 259, `Mix/` 21, `All photos sand/` 382).
 - **2026-12-11T21:25+05:30 | Antigravity (`gemini-4-hydrogen`) | Step 10: Final verification of manifests, splits, charts, and README; Module 0 COMPLETE | PASS (STOPPING AT CHECKPOINT)**
   - Inspected `dataset_summary.json`, `validation_report.json`, `images.csv`, `categories.csv`, `duplicate_report.csv`, `README.md`, `category_distribution.png`, and `split_distribution.png`; all 9 categories represented across train/val/test. Awaiting user instruction for Module 1+.
-
-
+- **2026-12-11T21:32+05:30 | Antigravity (`gemini-4-hydrogen`) | Module 1 Init: Audited Phase 1 & Module 0 codebase and defined 7-step Module 1 implementation plan | PASS**
+  - Plan covers M1.1 `src/acquisition/`, M1.2–M1.3 extended `src/geometry.py` + `src/cropper.py`, M1.4 `src/calibration.py` (`calibration.json`), M1.5 `src/quality/` integrated with `src/quality_control.py`, M1.6 `preprocessing_manifest.csv` + structured debug overlays + `--module` CLI, tests, and README math docs.
+- **2026-12-11T21:33+05:30 | Open Code (`opencode/big-pickle`) | M1 Step 1: Read-only audit of `results.csv` metrics, EXIF tags, and baseline tests | PASS**
+  - Verified: `py -m pytest -q` (64 passed); 257 processed sharpness min `18.6` (p5 `28.42`), brightness `161.45..190.15`, sand_fraction min `0.0578`; EXIF provides `Model`, `LensModel`, `DateTimeOriginal`, `ExposureTime`, `ISOSpeedRatings`, `DigitalZoomRatio`; `camera_height` and `capture_session_id` absent (`None`).
+- **2026-12-11T21:43+05:30 | Open Code (`opencode/big-pickle`) | M1 Step 2: Config extension, `.webp`/Pillow fallback, `src/acquisition/` package, and M1.1 tests | PASS**
+  - Files: `config/settings.yaml`, `src/config.py`, `src/image_loader.py`, `src/acquisition/__init__.py`, `src/acquisition/camera_metadata.py`, `src/acquisition/image_reader.py`, `tests/test_module1_acquisition.py`.
+  - Verified: `py -m pytest -v` (71 passed), `py -m unittest discover -s tests -v` (71 OK, exit 0).
+- **2026-12-11T21:56+05:30 | Open Code (`opencode/big-pickle`) | M1 Step 3: Geometry validation, single-warp crop metadata, physical 7x9 calibration, and M1.2–M1.4 tests | PASS**
+  - Files: `src/geometry.py`, `src/cropper.py`, `src/calibration.py`, `src/__init__.py`, `tests/test_module1_geometry_calibration.py`.
+  - Details: float64 `H` from a single `getPerspectiveTransform`; `perspective_crop` output unchanged; `CropOutput`/`crop_with_metadata`; orientation-independent quad checks; calibration projects unexpanded detected corners through `H` (safe margin no longer biases PPI); nonuniform + `53um_below_nyquist_2px` warnings; atomic `write_calibration_json`.
+  - Verified: `py -m pytest -q` (91 passed), `py -m unittest discover -s tests -q` (91 OK, exit 0).
+- **2026-12-11T22:05+05:30 | Open Code (`opencode/big-pickle`) + Antigravity | M1 Step 4: `src/quality/` package, `src/quality_control.py` delegation, `QualityConfig` backward-compat defaults, and M1.5 tests | PASS**
+  - Files: `src/config.py`, `src/__init__.py`, `src/quality/__init__.py`, `src/quality/blur.py`, `src/quality/exposure.py`, `src/quality/image_quality.py`, `src/quality_control.py`, `tests/test_module1_quality.py`.
+  - Verified: `py -m pytest -v` (113 passed), `py -m unittest discover -s tests -q` (113 OK, exit 0).
+- **2026-12-11T22:09+05:30 | Antigravity (`gemini-4-hydrogen`) | M1 Step 5: Module 1 end-to-end batch integration, `calibration.json`, `preprocessing_manifest.csv`, structured debug visuals, and `--module` CLI | PASS**
+  - Files: `src/acquisition/image_reader.py`, `src/models.py`, `src/batch_processor.py`, `src/main.py`, `tests/test_module1_pipeline_cli.py`.
+  - Verified: `py -m pytest -v` (116 passed).
+- **2026-12-11T22:14+05:30 | Antigravity (`gemini-4-hydrogen`) | M1 Step 6: Full 259-image Module 1 run, source SHA-256 verification, visual inspection, and Module 0 validate | PASS**
+  - Outputs: `dataset/processed/` (257), `dataset/review/106 M/` (2), `dataset/calibration/calibration.json` (`258 calibrated`, `mean_ppi=370.4172`, `mean_um_px=68.8317`, `warning_count=258`), `dataset/manifests/preprocessing_manifest.csv` (259 rows, 47 cols), `outputs/reports/{summary.json,results.csv}`, `outputs/debug/{marker_detection,perspective,quality}/`.
+  - Verified: `py -m src.dataset_manager validate` (`259/259 valid`, exit 0); SHA-256 of `Raw Images/` (259), `Mix/` (21), and `All photos sand/` (382) 100% unchanged; debug visuals verified for `53 M/IMG20261028144902.jpg`, `106 M/IMG20261028151631.jpg`, and `106 M/IMG20261028152241.jpg`.
+- **2026-12-11T22:17+05:30 | Antigravity (`gemini-4-hydrogen`) | M1 Step 7: Update `README.md` for Module 1 and run final full regression; Module 1 COMPLETE | PASS**
+  - Files: `README.md`, `session.md`, `log.md`.
+  - Verified: `py -m pytest -q` (116 passed), `py -m unittest discover -s tests -q` (116 OK), `git status --short` clean of temporary files.
+- **2026-12-11T22:21+05:30 | Antigravity (`gemini-4-hydrogen`) | Save consolidated project context (`CONTEXT.md`) & synchronize all `.md` files | PASS**
+  - Files: `CONTEXT.md`, `session.md`, `log.md`, `README.md`.
+  - Summary: Captured full Module 0 + Module 1 architecture, invariants, empirical dataset/calibration/quality metrics, output schemas, test inventory (`116/116`), and Module 2+ readiness boundaries.

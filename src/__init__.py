@@ -3,6 +3,7 @@
 __all__ = [
     "batch_processor",
     "boundary_detector",
+    "calibration",
     "config",
     "cropper",
     "crosshair_detector",
@@ -10,5 +11,6 @@ __all__ = [
     "image_loader",
     "image_validator",
     "models",
+    "quality",
     "quality_control",
 ]

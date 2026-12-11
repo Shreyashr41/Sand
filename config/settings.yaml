@@ -1,4 +1,4 @@
-# Sand Incubin - distance-invariant 7x9 sand grid pipeline
+﻿# Sand Incubin - distance-invariant 7x9 sand grid pipeline
 # All paths are resolved relative to the project root (the parent of config/).
 
 # ---------------------------------------------------------------------------
@@ -69,3 +69,73 @@ qc_max_aspect_ratio: 1.55
 # Encoding
 # ---------------------------------------------------------------------------
 jpeg_quality: 95
+
+# ---------------------------------------------------------------------------
+# Module 0 / dataset config reference
+# ---------------------------------------------------------------------------
+dataset_config_path: "config/dataset.yaml"
+
+# ---------------------------------------------------------------------------
+# Module 1.1 - Image Acquisition
+# ---------------------------------------------------------------------------
+acquisition:
+  supported_formats: [".jpg", ".jpeg", ".png", ".webp"]
+  exif_transpose: false
+
+# ---------------------------------------------------------------------------
+# Module 1.2 - Geometric Preprocessing (physical 7x9 grid)
+# ---------------------------------------------------------------------------
+grid:
+  columns: 7
+  rows: 9
+  cell_width_mm: 25.4
+  cell_height_mm: 25.4
+  physical_width_mm: 177.8
+  physical_height_mm: 228.6
+
+geometry:
+  perspective_correction: true
+  subpixel_refinement: true
+  preserve_aspect_ratio: true
+  reference_aspect_ratio: 0.7778
+  min_edge_length_px: 20.0
+  max_opposite_edge_ratio: 1.65
+  max_homography_cond: 1000000.0
+
+# ---------------------------------------------------------------------------
+# Module 1.3 - Camera / Scale Calibration
+# ---------------------------------------------------------------------------
+calibration:
+  enabled: true
+  warn_on_low_resolution: true
+  min_recommended_pixels_per_smallest_particle: 2.0
+  max_nonuniform_scaling_fraction: 0.08
+  min_valid_ppi: 10.0
+  max_valid_ppi: 20000.0
+
+# ---------------------------------------------------------------------------
+# Module 1.4 - Image Quality Validation
+# ---------------------------------------------------------------------------
+quality:
+  blur_detection: true
+  exposure_detection: true
+  contrast_detection: true
+  min_laplacian_variance: 8.0
+  min_brightness: 40.0
+  max_brightness: 235.0
+  min_contrast_std: 8.0
+  underexposed_threshold: 35
+  max_underexposed_fraction: 0.50
+  overexposed_threshold: 245
+  max_overexposed_fraction: 0.50
+
+# ---------------------------------------------------------------------------
+# Module 1 - Output / debug / manifests
+# ---------------------------------------------------------------------------
+output:
+  save_debug_images: true
+  save_structured_debug: true
+  save_calibration_metadata: true
+  preserve_originals: true
+  calibration_dir: "dataset/calibration"
+  manifests_dir: "dataset/manifests"

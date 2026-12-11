@@ -1,17 +1,18 @@
-﻿# SandVision / Sand Incubin — Dataset Management & 7x9 Grid Preprocessing
+# SandVision / Sand Incubin — Dataset Management & Module 1 Geometric Preprocessing
 
-This repository contains two completed, non-destructive pipelines for the SandVision dataset:
+This repository implements the foundational non-destructive data and vision pipelines for **SandVision**:
 
 - **Module 0 — Dataset Management, Validation & Configuration** (`src/dataset_manager/`): scans `Raw Images/`, validates the dataset, detects duplicates for review, builds manifests/reports/charts, and creates reproducible group-aware train/validation/test splits.
-- **Phase 1 — 7x9 Grid Crop Preprocessing** (`src/` + `config/settings.yaml`): detects the four blue `+` corner marks on the 7x9 sand sampling grid, perspective-warps the grid into a clean crop, runs QC, and sorts outputs into `dataset/processed/` or `dataset/review/`.
+- **Module 1 — Image Acquisition, Geometric Preprocessing & Camera Calibration** (`src/` + `config/settings.yaml`): extracts EXIF metadata and links Module 0 `image_id`s, detects the four blue `+` corner marks on the physical `7×9` (1 in × 1 in cell) grid, validates quad geometry, performs single-warp perspective correction, calibrates pixel-to-millimetre/micron scale (`PPI` and `µm/px`), evaluates blur/exposure/contrast/sand-presence quality gates, and writes standardized outputs, calibration JSON, manifest CSV, and structured debug overlays.
 
 ## Data safety (strict)
 
-- Original photos in `Raw Images/` are treated as **read-only**. The code never modifies, deletes, renames, or moves files in `Raw Images/`.
-- `Mix/` and `All photos sand/` are **completely excluded and untouched**. They are never scanned, copied, modified, or referenced by Module 0 outputs.
+- Original photos in `Raw Images/` are treated as **read-only**. No code modifies, deletes, renames, or moves files in `Raw Images/`.
+- `Mix/` and `All photos sand/` are **completely excluded and untouched**. They are never scanned, copied, modified, or referenced by Module 0 or Module 1 outputs.
 - Module 0 writes only derived artifacts under `dataset/manifests/`, `dataset/splits/`, and `dataset/duplicates/`.
-- Phase 1 writes only derived crops/reports under `dataset/processed/`, `dataset/review/`, and `outputs/`.
+- Module 1 writes only derived crops, manifests, calibration metadata, and reports under `dataset/processed/`, `dataset/review/`, `dataset/calibration/`, `dataset/manifests/`, and `outputs/`.
 - Duplicate detection is **review-only**: duplicates are reported in CSV/manifests but never auto-deleted or auto-merged.
+- Absent camera metadata (`camera_height`, `capture_session_id`) is preserved as `None`/`null` and never fabricated.
 
 ## Repository structure
 
@@ -22,20 +23,30 @@ This repository contains two completed, non-destructive pipelines for the SandVi
 ├── All photos sand/             # EXCLUDED / UNTOUCHED (not used)
 ├── config/
 │   ├── dataset.yaml             # Module 0 dataset config (categories, outputs, validation, splitting, duplicates)
-│   └── settings.yaml            # Phase 1 7x9 crop/preprocessing config
+│   └── settings.yaml            # Module 1 acquisition, 7x9 geometry, calibration, quality, and output config
 ├── src/
-│   ├── main.py                  # Phase 1 CLI entry point (7x9 crop pipeline)
-│   ├── batch_processor.py       # Phase 1 batch processing, output management, run reports
-│   ├── image_loader.py          # Phase 1 image discovery and safe loading
-│   ├── crosshair_detector.py    # Phase 1 multi-scale 7x9 crosshair detection
-│   ├── boundary_detector.py     # Phase 1 grid boundary detection facade
-│   ├── geometry.py              # Phase 1 quad geometry primitives
-│   ├── cropper.py               # Phase 1 7x9 perspective-warp crop
-│   ├── image_validator.py       # Phase 1 decoded-image validation helpers
-│   ├── quality_control.py       # Phase 1 QC on cropped sand regions
-│   ├── config.py                # Phase 1 settings loader
-│   ├── models.py                # Phase 1 shared dataclasses
 │   ├── __init__.py
+│   ├── main.py                  # Module 1 CLI entry point (--module {all,acquisition,geometry,calibration,quality})
+│   ├── batch_processor.py       # Module 1 batch orchestration, manifests, calibration JSON, debug overlays
+│   ├── config.py                # Module 1 typed settings loader (Settings + sub-configs)
+│   ├── models.py                # Module 1 shared dataclasses (ProcessingRecord, DetectionResult, ...)
+│   ├── image_loader.py          # Safe image discovery & loading (OpenCV + Pillow fallback, .webp support)
+│   ├── acquisition/             # Module 1.1: Image acquisition, EXIF metadata, Module 0 ID linking
+│   │   ├── __init__.py
+│   │   ├── camera_metadata.py   # EXIF parsing & read-only Module 0 manifest/category association
+│   │   └── image_reader.py      # ImageFrame, ImageSource interface, DirectoryImageSource
+│   ├── crosshair_detector.py    # Multi-scale 7x9 blue "+" crosshair detector
+│   ├── boundary_detector.py     # Grid boundary detection facade
+│   ├── geometry.py              # Module 1.2: Quad validation, float64 homography, single-warp perspective crop
+│   ├── cropper.py               # Module 1.3: CropOutput & single-warp 7x9 cropping with metadata
+│   ├── calibration.py           # Module 1.4: Physical 7x9 calibration (PPI, µm/px, intrinsics hook, calibration.json)
+│   ├── image_validator.py       # Decoded-image validation helpers
+│   ├── quality/                 # Module 1.5: Modular image quality gates
+│   │   ├── __init__.py
+│   │   ├── blur.py              # Laplacian variance & gradient sharpness metrics
+│   │   ├── exposure.py          # Brightness, contrast std, under/overexposed fractions
+│   │   └── image_quality.py     # Unified ImageQualityReport & assess_image_quality gate
+│   ├── quality_control.py       # Backward-compatible QC facade delegating to src/quality/
 │   └── dataset_manager/         # Module 0 package
 │       ├── __init__.py          # Public package exports
 │       ├── __main__.py          # Module 0 CLI (scan/validate/duplicates/manifest/split/report/all)
@@ -47,13 +58,16 @@ This repository contains two completed, non-destructive pipelines for the SandVi
 │       ├── splitter.py          # Reproducible group-aware train/val/test splitting
 │       └── reporter.py          # Manifest CSV/JSON writing, summary report + charts
 ├── dataset/
-│   ├── manifests/               # Module 0 outputs: images.csv, categories.csv, dataset_summary.json, validation_report.json, charts/
+│   ├── manifests/               # Module 0 manifests/charts + Module 1 preprocessing_manifest.csv
 │   ├── splits/                  # Module 0 outputs: train.csv, validation.csv, test.csv
 │   ├── duplicates/              # Module 0 outputs: duplicate_report.csv
-│   ├── processed/               # Phase 1 accepted 7x9 crops (derived)
-│   └── review/                  # Phase 1 flagged originals/cases (derived)
-├── outputs/                     # Phase 1 reports/debug artifacts
-├── tests/                       # unittest/pytest-compatible test suite
+│   ├── calibration/             # Module 1 outputs: calibration.json
+│   ├── processed/               # Module 1 accepted 7x9 rectified crops (derived)
+│   └── review/                  # Module 1 flagged originals/cases (derived)
+├── outputs/
+│   ├── reports/                 # Module 1 run reports (summary.json, results.csv)
+│   └── debug/                   # Structured debug visuals: marker_detection/, perspective/, quality/
+├── tests/                       # 116 automated tests (Module 0 + Module 1 acquisition/geometry/calibration/quality/CLI)
 ├── requirements.txt
 └── README.md
 ```
@@ -79,16 +93,24 @@ Controls the dataset-management pipeline:
 - `raw_images_dir` — source directory (must point to `Raw Images`).
 - `excluded_dirs` — directories never scanned (must include `Mix` and `All photos sand`).
 - `categories[]` — per-class entries with `id`, `name`, and `size_microns` (IDs `0`–`8`).
-- `supported_extensions` — accepted image file extensions (e.g. `.jpg`, `.png`).
+- `supported_extensions` — accepted image file extensions (e.g. `.jpg`, `.jpeg`, `.png`, `.webp`).
 - `grid` — expected capture grid (`rows`, `columns`, `cell_width_inches`, `cell_height_inches`).
 - `outputs.*` — derived artifact locations: `processed_dir`, `review_dir`, `manifests_dir`, `splits_dir`, `duplicates_dir`, `preprocessing_report`.
 - `validation.*` — min/max dimensions, aspect-ratio bounds, allowed channels, minimum file size.
 - `duplicates.*` — exact-hash + perceptual-hash settings (`phash_size`, `max_hamming_distance`).
 - `splitting.*` — `train_ratio`, `val_ratio`, `test_ratio`, `random_seed`.
 
-### Phase 1 — `config/settings.yaml`
+### Module 1 — `config/settings.yaml`
 
-Controls the 7x9 grid detection/cropping pipeline (input/output dirs, detection thresholds, crop size, QC thresholds, debug/report options).
+Controls acquisition, geometry, physical calibration, quality gates, and structured outputs:
+
+- `dataset_config_path` — points to `config/dataset.yaml` for read-only Module 0 manifest/category association.
+- `acquisition.*` — supported image extensions (`.jpg`, `.jpeg`, `.png`, `.webp`) and `exif_transpose` flag.
+- `grid.*` — physical `7×9` grid dimensions (`columns: 7`, `rows: 9`, `cell_width_mm: 25.4`, `cell_height_mm: 25.4`, `physical_width_mm: 177.8`, `physical_height_mm: 228.6`).
+- `geometry.*` — `perspective_correction`, `subpixel_refinement`, `preserve_aspect_ratio`, `reference_aspect_ratio` (`0.7778`), `min_edge_length_px`, `max_opposite_edge_ratio`, `max_homography_cond`.
+- `calibration.*` — `enabled`, `warn_on_low_resolution`, `min_recommended_pixels_per_smallest_particle` (`2.0`), `max_nonuniform_scaling_fraction` (`0.08`), `min_valid_ppi`, `max_valid_ppi`.
+- `quality.*` — modular gate toggles (`blur_detection`, `exposure_detection`, `contrast_detection`) and data-driven thresholds (`min_laplacian_variance: 8.0`, `min_brightness: 40.0`, `max_brightness: 235.0`, `min_contrast_std: 8.0`, under/over-exposure thresholds and max fractions), alongside `min_sand_fraction: 0.035`, `max_near_white_fraction: 0.85`, and `qc_min_aspect_ratio`/`qc_max_aspect_ratio`.
+- `output.*` — `save_debug_images`, `save_structured_debug`, `save_calibration_metadata`, `preserve_originals`, `calibration_dir`, `manifests_dir`.
 
 ## Module 0 CLI usage
 
@@ -162,30 +184,80 @@ Validation never modifies source images. Suspicious images are recorded in manif
 
 **Limitation (explicit):** when `capture_session_id` metadata is unavailable (null for current images), grouping falls back to duplicate clusters plus deterministic per-image grouping. This reduces duplicate leakage but does **not** guarantee independent physical-sample/session separation across splits.
 
-## Phase 1 CLI usage (existing 7x9 cropping pipeline)
+## Module 1 — Image Acquisition, Geometric Preprocessing & Camera Calibration
 
-Phase 1 reads only `Raw Images/` and writes derived outputs to `dataset/processed/`, `dataset/review/`, and `outputs/`.
+Module 1 reads only `Raw Images/` (optionally cross-referencing Module 0 manifests read-only) and writes derived crops, calibration data, manifests, reports, and structured debug visuals without modifying source images.
+
+### Architecture (M1.1–M1.6)
+
+1. **M1.1 — Image Acquisition (`src/acquisition/`):**
+   - `ImageSource` & `DirectoryImageSource` (`src/acquisition/image_reader.py`) yield `ImageFrame` objects across configured categories (`53 M`–`1700 M`), using `image_loader.py` (OpenCV + Pillow decode fallback for `.jpg`/`.jpeg`/`.png`/`.webp`).
+   - `extract_acquisition_metadata` (`src/acquisition/camera_metadata.py`) extracts EXIF metadata (`camera_model`, `camera_lens`, `capture_timestamp`, `exposure_time`, `iso`, `image_width`, `image_height`) and associates Module 0 `image_id`, `category_id`, and `size_microns` via read-only lookup of `dataset/manifests/images.csv` and `config/dataset.yaml`. Missing physical metadata (`camera_height`, `capture_session_id`) remains `None`.
+2. **M1.2 & M1.3 — Quad Geometry Validation & Single-Warp Cropping (`src/geometry.py`, `src/cropper.py`):**
+   - `crosshair_detector.py` / `boundary_detector.py` locate the four blue `+` corner marks of the `7×9` grid.
+   - `validate_quad_geometry` checks vertex finiteness, strict convexity (`is_quad_convex`), minimum edge length, opposite-edge ratio, area bounds, interior angles, and homography condition number $\kappa(H)$ (`max_homography_cond`).
+   - `perspective_crop_with_homography` & `crop_with_metadata` compute a `float64` homography `H` (`compute_homography_matrix`), expand by `safe_margin_fraction` (`0.015`) only for crop framing so the `+` corner marks stay visible, and execute a **single perspective warp** (`cv2.warpPerspective`).
+3. **M1.4 — Physical `7×9` Grid Calibration (`src/calibration.py`):**
+   - Projects the **unexpanded** `detected_corners` `[TL, TR, BR, BL]` through the warp homography `H` (`cv2.perspectiveTransform`), so `safe_margin_fraction` crop padding never inflates or biases the physical scale estimate.
+   - Computes rectified grid spans `grid_px_w` and `grid_px_h` and detects orientation (`portrait`: $7\text{ in} \times 9\text{ in}$, `landscape`: $9\text{ in} \times 7\text{ in}$; $1\text{ in} = 25.4\text{ mm}$, physical sheet $177.8\text{ mm} \times 228.6\text{ mm}$):
+     - $\text{PPI}_x = \frac{\text{grid\_px\_w}}{\text{inches}_x}$, $\text{PPI}_y = \frac{\text{grid\_px\_h}}{\text{inches}_y}$, $\text{PPI} = \frac{1}{2}(\text{PPI}_x + \text{PPI}_y)$
+     - $\text{pixels/mm}_x = \frac{\text{PPI}_x}{25.4}$, $\text{pixels/mm}_y = \frac{\text{PPI}_y}{25.4}$
+     - $\mu\text{m/px} = \frac{25400}{\text{PPI}}$ (and per-axis $\frac{25400}{\text{PPI}_x}, \frac{25400}{\text{PPI}_y}$)
+     - $\text{nonuniform\_scaling\_fraction} = \frac{|\text{PPI}_x - \text{PPI}_y|}{\max(\text{PPI}_x, \text{PPI}_y)}$
+     - $\text{pixels\_per\_smallest\_particle} = \frac{53.0\ \mu\text{m}}{\mu\text{m/px}}$
+   - Provides `undistort_with_intrinsics` as a clean extension hook when camera intrinsics (`camera_matrix`, `dist_coeffs`) become available.
+4. **M1.5 — Modular Quality Control (`src/quality/` & `src/quality_control.py`):**
+   - `blur.py`: Laplacian variance (`laplacian_variance`) and Sobel gradient sharpness (`gradient_sharpness`).
+   - `exposure.py`: mean brightness, `contrast_std`, `underexposed_fraction` (`< 35`), and `overexposed_fraction` (`> 245`).
+   - `image_quality.py` & `quality_control.py`: combine blur/exposure/contrast gates with grid aspect-ratio, `sand_fraction`, and `near_white_fraction` checks into `ImageQualityReport` / `QualityReport`.
+5. **M1.6 — Standardized Outputs, Manifests & Debug Visuals (`src/batch_processor.py`, `src/main.py`):**
+   - Persists accepted crops (`dataset/processed/<category>/<filename>`), review originals (`dataset/review/<category>/<filename>`), `dataset/calibration/calibration.json`, `dataset/manifests/preprocessing_manifest.csv` (`47` columns), `outputs/reports/{summary.json,results.csv}`, and structured debug overlays under `outputs/debug/{marker_detection,perspective,quality}/`.
+
+### Module 1 CLI usage
 
 ```powershell
-# Full run over every configured category
+# Full Module 1 pipeline across all configured Raw Images categories
 py -m src.main
 
-# Preview without writing any files
+# Run a specific Module 1 stage only
+py -m src.main --module acquisition
+py -m src.main --module geometry
+py -m src.main --module calibration
+py -m src.main --module quality
+
+# Dry-run preview (no files written)
 py -m src.main --dry-run --limit 10
 
-# One category, with a debug overlay for every image
+# Filter categories and write structured debug overlays for all images
 py -m src.main --category "106 M" --save-debug-all
-
-# Custom config
 py -m src.main --config config/settings.yaml --category "53 M,75 M"
 ```
 
-Phase 1 outputs:
+### Module 1 outputs
 
-- `dataset/processed/<category>/<filename>` — accepted 7x9 crops (original filename preserved)
-- `dataset/review/<category>/<filename>` — originals flagged by detection/QC for manual review
-- `outputs/reports/summary.json` and `outputs/reports/results.csv` — run reports
-- `outputs/debug/<category>/<name>.jpg` — optional debug overlays
+- `dataset/processed/<category>/<filename>` — accepted perspective-corrected `7×9` crops (original filename preserved).
+- `dataset/review/<category>/<filename>` — source images routed for manual review (`detection_failed`, `no_sand_detected`, quality/perspective failure).
+- `dataset/calibration/calibration.json` — aggregate calibration statistics (`summary`) plus per-image grid dimensions, `detected_corners`, `homography.matrix` / `cond`, `PPI`, `µm/px`, warnings, and quality metadata.
+- `dataset/manifests/preprocessing_manifest.csv` — 47-column per-image manifest linking Module 0 `image_id` / `category_id` / `size_microns`, EXIF metadata, geometry/homography status, calibration metrics, quality metrics, and debug paths.
+- `outputs/reports/summary.json` & `outputs/reports/results.csv` — full Module 1 batch run reports.
+- `outputs/debug/marker_detection/<category>/<filename>` — detected crosshair peaks, quad overlay, confidence, and pass/radius diagnostics.
+- `outputs/debug/perspective/<category>/<filename>` — rectified crop with projected unexpanded `7×9` grid boundary overlay and `PPI` / `µm/px` / `cond(H)` annotations.
+- `outputs/debug/quality/<category>/<filename>` — quality-gate metrics banner (`lap_var`, `grad`, `brightness`, `contrast_std`, `sand_frac`, reasons).
+
+### Current Module 1 dataset snapshot (`Raw Images/`, n = 259)
+
+- **Processing outcome:** `259` total → **`257` processed**, **`2` review** (`0` errors). All 8 non-`106 M` classes achieved `100%` accepted crops; `106 M` had `43` processed and `2` flagged for review (`IMG20261028151631.jpg` empty sheet `no_sand_detected` + `invalid_perspective`; `IMG20261028152241.jpg` finger occluding top-left `+` mark → `detection_failed;crop_failed`).
+- **EXIF metadata:** `OPPO K13 5G` (`3072×4096`, `OPPO K13 5G back camera 27mm f/1.8`, `exposure_time=0.01s`, `ISO 160–250`); `camera_height` and `capture_session_id` remain `null` (not present in EXIF).
+- **Physical calibration:** `258/259` calibrated (`1` failed on `IMG20261028152241.jpg`):
+  - `pixels_per_inch`: mean **`370.42 PPI`** (range `174.09 – 400.40 PPI`)
+  - `microns_per_pixel`: mean **`68.83 µm/px`** (range `63.44 – 145.90 µm/px`)
+- **Measured quality distributions (`257` accepted crops):** `laplacian_variance` `19.08 – 199.44`, `contrast_std` `22.84 – 30.23`, `brightness` `161.45 – 190.16`, `underexposed_fraction` `<= 0.0064`, `overexposed_fraction` `0.0`.
+
+### Honest spatial-resolution & scope limitations
+
+- **Sub-Nyquist `53 µm` sampling warning (`low_spatial_resolution_53um_below_nyquist_2px`):** At `63.44 – 145.90 µm/px`, a `53 µm` particle spans roughly `0.36 – 0.84 px` (below the recommended `2.0 px` Nyquist criterion). All `258` calibrated images therefore carry `calibration_status: "warning"` and `low_resolution_warning: true`. Do **not** claim single-grain micron-level resolution for fine sand fractions under current smartphone camera distance/optics without higher-magnification capture and experimental validation.
+- **No camera intrinsics yet:** Lens radial/tangential distortion parameters (`camera_matrix`, `dist_coeffs`) were not measured on this dataset; `intrinsic_undistortion_applied` is `false` until checkerboard calibration parameters are supplied to `undistort_with_intrinsics`.
+- **Module scope boundary:** Module 1 stops at geometrically rectified, calibrated crops and quality metadata. Particle segmentation, grain measurement, grid-line removal, and classification belong to subsequent modules.
 
 ## Testing
 

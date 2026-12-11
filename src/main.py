@@ -1,4 +1,4 @@
-"""Command-line entry point for the sand-grid pipeline."""
+"""Command-line entry point for the SandVision Module 1 preprocessing pipeline."""
 
 from __future__ import annotations
 
@@ -6,15 +6,17 @@ import argparse
 from pathlib import Path
 from typing import Optional, Sequence
 
-from .batch_processor import print_summary, process_batch
+from .batch_processor import print_stage_summary, run_stage
 from .config import load_settings
+
+MODULE_CHOICES = ("all", "acquisition", "geometry", "calibration", "quality")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Detect and crop the 7x9 sand sampling grid from Raw Images, "
-            "then sort crops into processed/review."
+            "Acquire, validate, perspective-correct, calibrate, and quality-check "
+            "7x9 sand sampling grids from Raw Images."
         )
     )
     parser.add_argument(
@@ -23,9 +25,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to settings.yaml (defaults to config/settings.yaml).",
     )
     parser.add_argument(
+        "--module",
+        choices=MODULE_CHOICES,
+        default="all",
+        help="Module 1 stage to execute (default: all).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Run detection/QC but write no files.",
+        help="Run inspection/detection/QC/calibration without writing files.",
     )
     parser.add_argument(
         "--category",
@@ -42,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--save-debug-all",
         action="store_true",
-        help="Write a debug overlay for every image, not just review frames.",
+        help="Write debug overlays for every image, not just review frames.",
     )
     return parser
 
@@ -61,14 +69,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(f"Input directory not found: {settings.raw_images_path}")
         return 2
 
-    summary = process_batch(
+    result = run_stage(
         settings,
+        args.module,
         dry_run=bool(args.dry_run),
         categories=args.category,
         limit=args.limit,
         save_debug_all=bool(args.save_debug_all),
     )
-    print_summary(summary)
+    print_stage_summary(result)
     return 0
 
 
