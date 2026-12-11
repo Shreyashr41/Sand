@@ -132,8 +132,8 @@ class ValidationConfig:
 class DuplicateConfig:
     """Configuration for perceptual-hash duplicate detection."""
 
-    phash_size: int = 8
-    max_hamming_distance: int = 6
+    phash_size: int = 16
+    max_hamming_distance: int = 8
 
 
 @dataclass(frozen=True)

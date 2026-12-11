@@ -128,6 +128,8 @@ class DatasetConfigTests(unittest.TestCase):
             [53, 75, 106, 150, 212, 425, 600, 850, 1700],
         )
         self.assertEqual(config.supported_extensions, [".jpg", ".jpeg", ".png", ".webp"])
+        self.assertEqual(config.duplicates.phash_size, 16)
+        self.assertEqual(config.duplicates.max_hamming_distance, 8)
 
     def test_category_mapping_zero_to_eight(self) -> None:
         config = load_dataset_config()
@@ -417,6 +419,29 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(meta.processing_status, "Accepted")
             self.assertIsNone(meta.capture_session_id)
 
+    def test_load_processing_status_map_supports_filename_and_image_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # Phase 1's results.csv uses ``category,filename,status``.
+            phase1_report = root / "results.csv"
+            phase1_report.write_text(
+                "category,filename,status\n53 M,a.jpg,Accepted\n75 M,b.jpg,Review\n",
+                encoding="utf-8",
+            )
+            phase1_map = load_processing_status_map(phase1_report)
+            self.assertEqual(phase1_map[("53 M", "a.jpg")], "Accepted")
+            self.assertEqual(phase1_map[("75 M", "b.jpg")], "Review")
+
+            # Legacy fixtures may use ``category,image,status`` instead.
+            legacy_report = root / "legacy_results.csv"
+            legacy_report.write_text(
+                "category,image,status\n106 M,c.jpg,Accepted\n",
+                encoding="utf-8",
+            )
+            legacy_map = load_processing_status_map(legacy_report)
+            self.assertEqual(legacy_map[("106 M", "c.jpg")], "Accepted")
+
     def test_extract_batch_metadata_includes_unsupported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -567,6 +592,32 @@ class DuplicateDetectionTests(unittest.TestCase):
         for p in paths:
             snap[str(p)] = (p.stat().st_size, p.stat().st_mtime_ns, p.read_bytes())
         return snap
+
+    def test_default_phash_size_is_256_bits(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg_path = _write_test_config(root)
+            # Use the new 256-bit default explicitly for this synthetic dataset.
+            cfg_path.write_text(
+                cfg_path.read_text(encoding="utf-8").replace(
+                    "phash_size: 8", "phash_size: 16"
+                ),
+                encoding="utf-8",
+            )
+            raw = root / "Raw Images"
+            _make_image(raw / "53 M" / "a.jpg", size=(48, 48), color=(120, 90, 60))
+            _make_image(raw / "75 M" / "b.jpg", size=(48, 48), color=(20, 180, 90))
+
+            cfg = load_dataset_config(cfg_path, base_dir=root)
+            scan = scan_dataset(cfg)
+            metas = extract_batch_metadata(scan, cfg)
+            result = detect_duplicates(metas, cfg)
+
+            self.assertEqual(cfg.duplicates.phash_size, 16)
+            self.assertEqual(len(result.phash_map), 2)
+            for value in result.phash_map.values():
+                # 16x16 bits = 256 bits = 64 hex characters.
+                self.assertEqual(len(value), 64)
 
     def test_detects_exact_sha256_duplicates_and_writes_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1071,6 +1122,52 @@ class SplitTests(unittest.TestCase):
             self.assertGreaterEqual(counts["train"], 1)
             self.assertGreaterEqual(counts["validation"], 1)
             self.assertGreaterEqual(counts["test"], 1)
+
+    def test_large_duplicate_cluster_warm_start_goes_to_train(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for seed in (0, 1, 7, 42, 123):
+                cfg = self._make_cfg(
+                    root, seed=seed, filename=f"dataset_seed{seed}.yaml"
+                )
+                # One dominant duplicate cluster (12 images) plus 3 singleton
+                # groups. Warm-start must keep the cluster in train.
+                big_cluster = [
+                    _make_meta(
+                        f"big_{index:02d}",
+                        category_id=0,
+                        original_path=f"Raw Images/53 M/big_{index:02d}.jpg",
+                        capture_session_id="large-cluster",
+                    )
+                    for index in range(12)
+                ]
+                singletons = [
+                    _make_meta(
+                        f"small_{index:02d}",
+                        category_id=0,
+                        original_path=f"Raw Images/53 M/small_{index:02d}.jpg",
+                    )
+                    for index in range(3)
+                ]
+                records = big_cluster + singletons
+
+                result = split_dataset(records, cfg)
+
+                self.assertEqual(result.group_count, 4)
+                self.assertTrue(
+                    all(meta.split == "train" for meta in big_cluster),
+                    f"seed {seed} starved train of the large cluster",
+                )
+                counts = result.category_split_counts["53 M"]
+                for split_name in ("train", "validation", "test"):
+                    self.assertGreaterEqual(counts[split_name], 1)
+                self.assertEqual(
+                    sum(
+                        result.split_counts[name]
+                        for name in ("train", "validation", "test")
+                    ),
+                    15,
+                )
 
     def test_duplicates_and_sessions_never_straddle_splits(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -36,3 +36,17 @@
 - **2026-12-11T20:55+05:30 | Open Code (`opencode/big-pickle`) | Step 7: Complete `reporter.py` summary/charts, CLI `__main__.py`, and integration tests | PASS**
   - Files: `src/dataset_manager/reporter.py`, `src/dataset_manager/__main__.py`, `src/dataset_manager/__init__.py`, `tests/test_dataset_manager.py`
   - Verified: `py -m pytest -q` (61 passed), `py -m unittest discover -s tests` (61 OK), `py -m src.dataset_manager scan` (259 supported files across 9 categories).
+- **2026-12-11T21:00+05:30 | Open Code (`opencode/big-pickle`) | Step 8: Initial Module 0 end-to-end run on `Raw Images/`, README draft, regression | PASS (review findings identified)**
+  - Files: `README.md`, derived outputs under `dataset/manifests/`, `dataset/splits/`, `dataset/duplicates/`.
+  - Verified: `py -m src.dataset_manager all` (259 valid images, 0 exact, 1288 near pairs at `phash_size=8, max_dist=6`), `py -m pytest -v` (61 passed), `py -m unittest discover -s tests -v` (61 OK), `py -m src.main --dry-run` (259 total, 257 processed, 2 review, 0 errors).
+- **2026-12-11T21:10+05:30 | Antigravity (`gemini-4-hydrogen`) | Step 9 Review & Diagnostic: Visual inspection + 256-bit pHash diagnostic (`Raw Images/`) | FIXES REQUIRED**
+  - Finding 1 (`metadata.py`): `load_processing_status_map` read `row.get("image")` instead of `row.get("filename")`, leaving all 259 `images.csv` rows as `"unprocessed"`.
+  - Finding 2 (`config/dataset.yaml`, `config.py`, `splitter.py`): 64-bit `phash_size=8, max_dist=6` flagged 1,288 pairs and collapsed `53 M` (`24/0/0`) and `212 M` (`1/1/31`); 256-bit `phash_size=16, max_dist=8` keeps >= 10 groups per class while still catching true stationary re-shots, and size-aware warm-start prevents seeding largest cluster to val/test ahead of train.
+  - Finding 3 (`README.md`): Contains non-existent file paths (`src/pipeline.py`, `cli.py`, etc.) and inaccurate `config/dataset.yaml` key names (`paths.*`, `classes[]`).
+- **2026-12-11T21:24+05:30 | Open Code (`opencode/big-pickle`) | Step 9: Fix `metadata.py` status column, 256-bit pHash defaults, splitter warm-start, `README.md`, and rerun Module 0 | PASS**
+  - Files: `config/dataset.yaml`, `src/dataset_manager/config.py`, `src/dataset_manager/metadata.py`, `src/dataset_manager/splitter.py`, `tests/test_dataset_manager.py`, `README.md`
+  - Verified: `py -m pytest -v` (64 passed), `py -m unittest discover -s tests -v` (64 OK, EXITCODE=0), `py -m src.dataset_manager all` (259 valid, 257 processed / 2 review, 0 exact / 288 near pairs, train=178 / val=39 / test=42 across 163 groups), `py -m src.main --dry-run` (259 total, 257 processed, 2 review, 0 errors); SHA-256 source directory snapshot identical (`Raw Images/` 259, `Mix/` 21, `All photos sand/` 382).
+- **2026-12-11T21:25+05:30 | Antigravity (`gemini-4-hydrogen`) | Step 10: Final verification of manifests, splits, charts, and README; Module 0 COMPLETE | PASS (STOPPING AT CHECKPOINT)**
+  - Inspected `dataset_summary.json`, `validation_report.json`, `images.csv`, `categories.csv`, `duplicate_report.csv`, `README.md`, `category_distribution.png`, and `split_distribution.png`; all 9 categories represented across train/val/test. Awaiting user instruction for Module 1+.
+
+

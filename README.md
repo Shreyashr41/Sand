@@ -21,27 +21,31 @@ This repository contains two completed, non-destructive pipelines for the SandVi
 ├── Mix/                         # EXCLUDED / UNTOUCHED (not used)
 ├── All photos sand/             # EXCLUDED / UNTOUCHED (not used)
 ├── config/
-│   ├── dataset.yaml             # Module 0 dataset config (categories, paths, validation, split, duplicates)
+│   ├── dataset.yaml             # Module 0 dataset config (categories, outputs, validation, splitting, duplicates)
 │   └── settings.yaml            # Phase 1 7x9 crop/preprocessing config
 ├── src/
 │   ├── main.py                  # Phase 1 CLI entry point (7x9 crop pipeline)
-│   ├── pipeline.py              # Phase 1 pipeline orchestration
-│   ├── grid_detector.py         # Phase 1 corner detection / quad validation
-│   ├── perspective.py           # Phase 1 perspective warp
-│   ├── quality.py               # Phase 1 QC checks
-│   ├── io_utils.py              # Phase 1 I/O helpers
+│   ├── batch_processor.py       # Phase 1 batch processing, output management, run reports
+│   ├── image_loader.py          # Phase 1 image discovery and safe loading
+│   ├── crosshair_detector.py    # Phase 1 multi-scale 7x9 crosshair detection
+│   ├── boundary_detector.py     # Phase 1 grid boundary detection facade
+│   ├── geometry.py              # Phase 1 quad geometry primitives
+│   ├── cropper.py               # Phase 1 7x9 perspective-warp crop
+│   ├── image_validator.py       # Phase 1 decoded-image validation helpers
+│   ├── quality_control.py       # Phase 1 QC on cropped sand regions
+│   ├── config.py                # Phase 1 settings loader
+│   ├── models.py                # Phase 1 shared dataclasses
+│   ├── __init__.py
 │   └── dataset_manager/         # Module 0 package
-│       ├── __main__.py          # Enables `py -m src.dataset_manager`
-│       ├── cli.py               # Module 0 CLI (scan/validate/duplicates/manifest/split/report/all)
+│       ├── __init__.py          # Public package exports
+│       ├── __main__.py          # Module 0 CLI (scan/validate/duplicates/manifest/split/report/all)
 │       ├── config.py            # Config loading + validation
 │       ├── scanner.py           # Raw Images scanner (excludes Mix/All photos sand)
 │       ├── metadata.py          # Image metadata extraction
 │       ├── validator.py         # Dataset validation checks
 │       ├── duplicate.py         # SHA-256 exact + perceptual-hash near-duplicate detection
 │       ├── splitter.py          # Reproducible group-aware train/val/test splitting
-│       ├── manifest.py          # CSV/JSON manifest writing
-│       ├── reporter.py          # Summary report + charts
-│       └── utils.py             # Shared helpers
+│       └── reporter.py          # Manifest CSV/JSON writing, summary report + charts
 ├── dataset/
 │   ├── manifests/               # Module 0 outputs: images.csv, categories.csv, dataset_summary.json, validation_report.json, charts/
 │   ├── splits/                  # Module 0 outputs: train.csv, validation.csv, test.csv
@@ -57,7 +61,7 @@ This repository contains two completed, non-destructive pipelines for the SandVi
 ## Requirements
 
 - Python 3.13+ (developed/tested on this workstation with Python 3.15 via the `py` launcher).
-- Python packages: see `requirements.txt` (`opencv-python`, `numpy`, `PyYAML`, `Pillow`, `pandas`, `matplotlib`, `imagehash`, `pytest`).
+- Python packages: see `requirements.txt` (`opencv-python`, `numpy`, `PyYAML`, `Pillow`, `pandas`, `matplotlib`, `ImageHash`, `pytest`).
 
 ## Installation
 
@@ -71,15 +75,16 @@ py -m pip install -r requirements.txt
 
 Controls the dataset-management pipeline:
 
-- `project` / `dataset_version`
-- `paths.raw_images_dir` (must point to `Raw Images`)
-- `paths.excluded_dirs` (must include `Mix` and `All photos sand`)
-- `paths.*` for manifests/splits/duplicates output locations
-- `classes[]` (category name, `class_id`, `size_microns`)
-- `grid` (expected 9 rows x 7 columns)
-- `validation.*` (supported extensions, min file size, min resolution, etc.)
-- `splitting.*` (ratios, seed, group-aware strategy, stratification)
-- `duplicates.*` (exact hash + perceptual hash settings, Hamming-distance threshold)
+- `project_name` / `dataset_version` — project identifier and dataset version.
+- `raw_images_dir` — source directory (must point to `Raw Images`).
+- `excluded_dirs` — directories never scanned (must include `Mix` and `All photos sand`).
+- `categories[]` — per-class entries with `id`, `name`, and `size_microns` (IDs `0`–`8`).
+- `supported_extensions` — accepted image file extensions (e.g. `.jpg`, `.png`).
+- `grid` — expected capture grid (`rows`, `columns`, `cell_width_inches`, `cell_height_inches`).
+- `outputs.*` — derived artifact locations: `processed_dir`, `review_dir`, `manifests_dir`, `splits_dir`, `duplicates_dir`, `preprocessing_report`.
+- `validation.*` — min/max dimensions, aspect-ratio bounds, allowed channels, minimum file size.
+- `duplicates.*` — exact-hash + perceptual-hash settings (`phash_size`, `max_hamming_distance`).
+- `splitting.*` — `train_ratio`, `val_ratio`, `test_ratio`, `random_seed`.
 
 ### Phase 1 — `config/settings.yaml`
 
@@ -115,6 +120,13 @@ py -m src.dataset_manager all --config config/dataset.yaml
 - `dataset/manifests/charts/split_distribution.png` — train/validation/test distribution chart.
 - `dataset/duplicates/duplicate_report.csv` — duplicate pairs/groups for manual review (no files changed).
 - `dataset/splits/train.csv`, `dataset/splits/validation.csv`, `dataset/splits/test.csv` — reproducible split assignments.
+
+### Current dataset snapshot (`Raw Images/`, seed 42, 256-bit pHash)
+
+- **259 images** across 9 categories (24 / 34 / 45 / 36 / 33 / 11 / 30 / 30 / 16), all valid; 0 invalid, 0 missing categories.
+- **Duplicates:** 0 exact SHA-256 pairs; 288 near-duplicate pairs (140 flagged images) reported for review only — no source files changed.
+- **Split:** train 178 / validation 39 / test 42 (0 excluded) over 163 leakage-aware groups.
+- **Limitation:** `capture_session_id` is unavailable (null) for all images, so grouping clusters only exact/near-duplicates and does **not** guarantee independent physical-sample/session separation across splits.
 
 ## Module 0 methodology
 

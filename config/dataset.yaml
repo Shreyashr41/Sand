@@ -35,8 +35,8 @@ validation:
   allowed_channels: [1, 3, 4]
   min_file_size_bytes: 10240
 duplicates:
-  phash_size: 8
-  max_hamming_distance: 6
+  phash_size: 16
+  max_hamming_distance: 8
 splitting:
   train_ratio: 0.70
   val_ratio: 0.15

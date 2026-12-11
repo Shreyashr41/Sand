@@ -190,6 +190,10 @@ def _assign_groups(
         int(cfg.splitting.random_seed) * 1000 + int(category_id)
     )
     rng.shuffle(ordered_groups)
+    # Stable size-descending sort: the largest groups are considered first so a
+    # category's dominant duplicate cluster cannot be starved out of train.
+    # Equal-size groups keep their shuffled order, preserving seed sensitivity.
+    ordered_groups.sort(key=len, reverse=True)
 
     ratios = {
         TRAIN: float(cfg.splitting.train_ratio),
@@ -206,11 +210,22 @@ def _assign_groups(
     assignments: list[tuple[str, list[ImageMetadata]]] = []
 
     # Guarantee representation in every requested split before greedy filling.
+    # Seed the split with the highest target ratio (train for 0.70/0.15/0.15)
+    # using the largest group, then give the smallest groups to the remaining
+    # splits. This keeps a category's biggest duplicate cluster in train while
+    # still ensuring validation/test are non-empty.
     if len(queue) >= 3 and non_zero_splits:
+        primary_split = max(non_zero_splits, key=lambda split_name: ratios[split_name])
+        largest_group = queue.pop(0)
+        assignments.append((primary_split, largest_group))
+        assigned[primary_split] += len(largest_group)
+
         for split_name in non_zero_splits:
+            if split_name == primary_split:
+                continue
             if not queue:
                 break
-            group = queue.pop(0)
+            group = queue.pop()
             assignments.append((split_name, group))
             assigned[split_name] += len(group)
 

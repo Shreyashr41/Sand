@@ -75,8 +75,10 @@ def _sha256_file(path: Path, *, chunk_size: int = 1024 * 1024) -> str:
 def load_processing_status_map(report_path: Path) -> dict[tuple[str, str], str]:
     """Load Phase 1 processing statuses keyed by (category, filename).
 
-    The legacy report (``outputs/reports/results.csv``) contains ``category`` and
-    ``image`` columns. Missing/malformed reports are treated as no status data.
+    Phase 1's current report (``outputs/reports/results.csv``) contains
+    ``category``, ``filename`` and ``status`` columns. Older/legacy fixtures may
+    instead use an ``image`` column, which is accepted as a fallback. Missing or
+    malformed reports are treated as no status data.
     """
     status_map: dict[tuple[str, str], str] = {}
     if not report_path.exists():
@@ -89,7 +91,7 @@ def load_processing_status_map(report_path: Path) -> dict[tuple[str, str], str]:
                 if not isinstance(row, dict):
                     continue
                 category = (row.get("category") or "").strip()
-                image = (row.get("image") or "").strip()
+                image = (row.get("filename") or row.get("image") or "").strip()
                 status = (row.get("status") or "").strip()
                 if category and image and status:
                     status_map[(category, image)] = status
