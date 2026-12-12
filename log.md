@@ -96,3 +96,9 @@
   - Added `test_resume_retries_error_even_with_stale_mask` in `tests/test_module3_pipeline.py` (`62` Module 3 tests total).
   - Verified: `py -m pytest -q` (**257 passed**), `py -m unittest discover -s tests -q` (**242 OK**), `py -m src.dataset_manager validate` (**259/259 valid**); `Raw Images/` (`259`), `Mix/` (`21`), `All photos sand/` (`382`), `dataset/processed/` (`257`), and `dataset/enhanced/` (`257`) untouched.
   - Updated docs: `README.md`, `CONTEXT.md`, `session.md`, `log.md`. Module 3 COMPLETE.
+- **2026-12-12T15:46+05:30 | Antigravity (`gemini-4-hydrogen`) | Interactive SandVision Lab Viewer (`src/viewer/`) launch & verification | PASS**
+  - Files: `src/viewer/{__init__,__main__,data,live_runner,server,templates}.py`, `tests/test_viewer.py` (3 tests).
+  - Live UI running via `py -m src.viewer --host 127.0.0.1 --port 8765` and verified in T3 preview (`http://localhost:8765/`, `/api/health` -> `259` items, `0` console/network errors).
+  - Verified: `py -m pytest -q` (**260 passed**), `py -m unittest discover -s tests -q` (**245 OK**); `Raw Images/` (`259`), `Mix/` (`21`), `All photos sand/` (`382`), `dataset/processed/` (`257`), and `dataset/enhanced/` (`257`) untouched.
+- **2026-12-12T15:49+05:30 | Antigravity (`gemini-4-hydrogen`) | Stop local viewer server & save all project files | PASS**
+  - Stopped `src.viewer` server (`PID 22972`), verified port `8765` free, closed preview tab, preserved live test run `outputs/web_runs/run_00ce161dcd6c`, and synchronized `README.md`, `CONTEXT.md`, `session.md`, and `log.md`.

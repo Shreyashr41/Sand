@@ -1,9 +1,9 @@
 # SandVision — Project Context & Architectural State (`CONTEXT.md`)
 
-**Snapshot Date:** `2026-12-12T15:30+05:30`  
+**Snapshot Date:** `2026-12-12T15:49+05:30`  
 **Repository:** `D:\Projects\Sand Incubin` (`https://github.com/Shreyashr41/Sand`)  
-**Completed Modules:** **Module 0** (Dataset Management, Validation & Configuration) + **Module 1** (Image Acquisition, Geometric Preprocessing & Camera Calibration) + **Module 2** (Image Enhancement, Background Normalization & Grid Suppression) + **Module 3** (Particle & Background Segmentation)  
-**Test Suite Status:** **257 / 257 PASS** (`py -m pytest -q`) and **242 / 242 OK** (`py -m unittest discover -s tests -q`)
+**Completed Modules:** **Module 0** (Dataset Management, Validation & Configuration) + **Module 1** (Image Acquisition, Geometric Preprocessing & Camera Calibration) + **Module 2** (Image Enhancement, Background Normalization & Grid Suppression) + **Module 3** (Particle & Background Segmentation) + **SandVision Lab Viewer (`src/viewer/`)**  
+**Test Suite Status:** **260 / 260 PASS** (`py -m pytest -q`) and **245 / 245 OK** (`py -m unittest discover -s tests -q`)
 
 ---
 
@@ -114,16 +114,21 @@
   - `dataset/segmented/{masks,refined_masks,overlays,background,candidates,comparisons}/<category>/` (`257` each + `9` `comparisons/category_*_comparison.png` sheets)
   - `dataset/segmented/manifests/segmentation_manifest.csv` (`257` rows)
   - `outputs/reports/module3/{summary.json,category_summary.json,method_comparison.json,review_queue.csv}`
-- **Tests (`257` pytest total / `242` unittest-discoverable):**
+- **Lab Viewer (`src/viewer/`):** `__init__.py`, `__main__.py`, `data.py`, `live_runner.py`, `server.py`, `templates.py`; sandboxed live runs write only to `outputs/web_runs/<run_id>/`.
+- **Tests (`260` pytest total / `245` unittest-discoverable):**
   - Module 0 + 1 (`116` tests): `test_crosshair_detector.py` (24), `test_dataset_manager.py` (40), `test_module1_acquisition.py` (7), `test_module1_geometry_calibration.py` (20), `test_module1_quality.py` (22), `test_module1_pipeline_cli.py` (3).
   - Module 2 (`79` tests): `test_module2_config.py` (15), `test_module2_illumination.py` (15), `test_module2_denoising.py` (16), `test_module2_contrast.py` (18), `test_module2_grid_detection.py` (3), `test_module2_grid_suppression.py` (6), `test_module2_quality.py` (3), `test_module2_pipeline.py` (3).
   - Module 3 (`62` tests): `test_module3_config.py` (10), `test_module3_thresholding.py` (17), `test_module3_adaptive.py` (9), `test_module3_color_analysis.py` (11), `test_module3_morphology.py` (4), `test_module3_mask_refinement.py` (4), `test_module3_quality.py` (4), `test_module3_pipeline.py` (3).
+  - Lab Viewer (`3` tests): `test_viewer.py` (3).
 
 ---
 
 ## 7. Quick Verification & Next-Module Entry Commands
 
 ```powershell
+# Launch interactive SandVision Lab Viewer
+py -m src.viewer --host 127.0.0.1 --port 8765
+
 # Verify test suites
 py -m pytest -q
 py -m unittest discover -s tests -q

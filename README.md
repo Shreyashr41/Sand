@@ -85,6 +85,13 @@ This repository implements the foundational non-destructive data, geometric cali
 │   │   ├── quality.py           # Balanced proxy scoring, candidate selection & quality gates
 │   │   ├── visualization.py     # Overlay, background, candidate grid, per-image & category comparison sheets
 │   │   └── pipeline.py          # Parallel checkpointed batch runner & lossless --resume
+│   ├── viewer/                  # Interactive local Web UI & live Modules 0–3 runner (stdlib HTTP server)
+│   │   ├── __init__.py          # Public exports
+│   │   ├── __main__.py          # Viewer CLI (py -m src.viewer --host 127.0.0.1 --port 8765)
+│   │   ├── data.py              # Read-only M0–M3 index & allowlisted artifact resolver
+│   │   ├── live_runner.py       # Sandboxed live M1 -> M2 -> M3 runner (outputs/web_runs/)
+│   │   ├── server.py            # ThreadingHTTPServer REST API & static UI handler
+│   │   └── templates.py         # 4-tab dark-slate SPA HTML/CSS/JS
 │   └── dataset_manager/         # Module 0 package
 │       ├── __init__.py          # Public package exports
 │       ├── __main__.py          # Module 0 CLI (scan/validate/duplicates/manifest/split/report/all)
@@ -106,8 +113,9 @@ This repository implements the foundational non-destructive data, geometric cali
 │   └── segmented/               # Module 3 final uint8 {0,255} masks, refined_masks/, overlays/, candidates/, comparisons/, manifests/
 ├── outputs/
 │   ├── reports/                 # Module 1, module2/, and module3/ reports
-│   └── debug/                   # Module 1, module2/, and module3/ debug visualizations
-├── tests/                       # 257 automated pytest tests (Modules 0 + 1 + 2 + 3)
+│   ├── debug/                   # Module 1, module2/, and module3/ debug visualizations
+│   └── web_runs/                # Sandboxed outputs from live Web UI runs
+├── tests/                       # 260 automated pytest tests (Modules 0–3 + Lab Viewer)
 ├── requirements.txt
 └── README.md
 ```
@@ -459,15 +467,26 @@ py -m src.segmentation --image IMG20261028155902.jpg --method all --force --save
 - **Coarse spatial resolution on fine sieves:** At `~68.83 µm/px` (`63.44 – 145.90 µm/px`), `53 µm` grains are `< 1 px`; segmentation captures fine-sand cluster footprints and resolved dark/chromatic grains rather than true individual `53 µm` grain silhouettes.
 - **Touching particles:** Neighboring grains in contact remain merged inside shared foreground components; watershed / instance separation and per-grain sizing belong to Module 4.
 
+## SandVision Lab Viewer (Interactive Local Web UI)
+
+Launch the dependency-free local web dashboard to browse all `259` raw / `257` accepted pipeline artifacts and run live sandboxed Modules 1–3 tests:
+
+```powershell
+py -m src.viewer --host 127.0.0.1 --port 8765
+```
+
+- **Tabs:** `Overview & Metrics`, `Stage Explorer (259)`, `Category Sheets & Review`, and `Live Pipeline Runner`.
+- **Data safety:** Strictly read-only across `Raw Images/`, `dataset/processed/`, `dataset/enhanced/`, and `dataset/segmented/` (blocks `Mix/` and `All photos sand/`); live UI runs write exclusively under `outputs/web_runs/<run_id>/`.
+
 ## Testing
 
 Run from the repository root:
 
 ```powershell
-# Pytest (preferred — runs all 257 tests across Modules 0, 1, 2, and 3)
+# Pytest (preferred — runs all 260 tests across Modules 0–3 and the Lab Viewer)
 py -m pytest -v
 
-# Standard-library unittest runner (runs 242 unittest-compatible tests)
+# Standard-library unittest runner (runs 245 unittest-compatible tests)
 py -m unittest discover -s tests -v
 ```
 

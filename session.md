@@ -26,15 +26,21 @@
   - Merged the 4 chunk `method_comparison` snapshots into exact `257`-image `outputs/reports/module3/method_comparison.json`.
   - Audited all `257` final masks (`missing=0`, `dim_mismatch=0`, `bad_dtype=0`, `bad_vals=0`, `9` category comparison sheets) and visually inspected `category_{53,75,212,425,850,1700}_M_comparison.png`.
   - Added `test_resume_retries_error_even_with_stale_mask` to `tests/test_module3_pipeline.py` and verified `py -m pytest -q` (**257 passed**), `py -m unittest discover -s tests -q` (**242 OK**), and `py -m src.dataset_manager validate` (**259/259 valid**).
+- **Lab Viewer (`src/viewer/`)**: **COMPLETED (LOCAL SERVER STOPPED)**.
+  - Created dependency-free stdlib HTTP web viewer (`__init__.py`, `__main__.py`, `data.py`, `live_runner.py`, `server.py`, `templates.py`) + `tests/test_viewer.py` (3 tests).
+  - Supports read-only browsing of all 259 raw / 257 processed / 257 enhanced / 257 segmented items, category sheets, review cases, and sandboxed live M1 → M2 → M3 runs in `outputs/web_runs/<run_id>/`.
+  - Verified live at `http://127.0.0.1:8765` in T3 preview browser (`0` console errors, `0` failed requests; user test run saved under `outputs/web_runs/run_00ce161dcd6c`), then stopped cleanly (`PID 22972` terminated, port `8765` free, preview tab closed).
+  - Full regression verified: `py -m pytest -q` (**260 passed**) and `py -m unittest discover -s tests -q` (**245 OK**).
 
 ## Decisions Made (with Reason)
 - **Balanced Proxy Selection (`illumination_aware`: 135, `color`: 83, `adaptive_gaussian`: 25, `otsu`: 14)**: Fine sand (`53 M`, `75 M`, `106 M`) prefers colour & adaptive Gaussian cues for dense low-contrast mineral speckles, while medium/coarse sand (`212 M`–`1700 M`) cleanly selects `illumination_aware` (`0.920–0.936` composite score).
 - **7×7 `gm_zone` + Eroded Geodesic Grid Protection**: Prevents anti-aliased grid halos from leaking along rulings while preserving real sand particles crossing grid lines.
 - **Category-Aware Min Area (`1` px at `53 M` .. `25` px at `1700 M`)**: Aligned to `~68.83 µm/px` physical calibration so fine particles are not wiped out while coarse-class sensor noise is suppressed.
 - **Strict Proxy Metric Labeling**: Every manifest row and JSON report explicitly sets `metric_kind="proxy_no_ground_truth"`, `ground_truth_available=False`, and `iou/dice/precision/recall=null` until Module 5 annotations.
+- **Zero-Dependency Local Viewer (`ThreadingHTTPServer`)**: Built with Python stdlib only so no third-party web framework install is required while enforcing strict allowlisted path resolution (excluding `Mix/` and `All photos sand/`) and sandboxed live runs under `outputs/web_runs/`.
 
 ## Open Questions and Blockers
-- None. Module 3 is **COMPLETE**; ready for Module 4 (particle separation / morphological feature extraction / PSD) when requested.
+- None. Modules 0–3 and SandVision Lab Viewer are **COMPLETE**; local server is stopped and can be relaunched anytime via `py -m src.viewer --host 127.0.0.1 --port 8765`.
 
 ## Next Action
-- All project `.md` files ([README.md](README.md), [CONTEXT.md](CONTEXT.md), [session.md](session.md), [log.md](log.md)) are synchronized through Module 3 completion; present the final report to the user.
+- Ready for Module 4 (particle separation / morphological feature extraction / PSD) whenever requested.
