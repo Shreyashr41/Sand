@@ -1,0 +1,163 @@
+# SandVision Module 3 — Particle & Background Segmentation
+# All relative paths resolve against the repository root (parent of config/).
+
+paths:
+  enhancement_manifest: "dataset/enhanced/manifests/enhancement_manifest.csv"
+  enhanced_dir: "dataset/enhanced"
+  minimal_enhanced_dir: "dataset/enhanced/intermediate/minimal_enhanced"
+  grid_masks_dir: "dataset/enhanced/grid_masks"
+  processed_dir: "dataset/processed"
+  calibration_json: "dataset/calibration/calibration.json"
+  preprocessing_manifest: "dataset/manifests/preprocessing_manifest.csv"
+  dataset_config_path: "config/dataset.yaml"
+
+  segmented_dir: "dataset/segmented"
+  masks_dir: "dataset/segmented/masks"
+  refined_masks_dir: "dataset/segmented/refined_masks"
+  overlays_dir: "dataset/segmented/overlays"
+  background_dir: "dataset/segmented/background"
+  candidates_dir: "dataset/segmented/candidates"
+  comparisons_dir: "dataset/segmented/comparisons"
+  manifests_dir: "dataset/segmented/manifests"
+  reports_dir: "outputs/reports/module3"
+  debug_dir: "outputs/debug/module3"
+
+categories:
+  - "53 M"
+  - "75 M"
+  - "106 M"
+  - "150 M"
+  - "212 M"
+  - "425 M"
+  - "600 M"
+  - "850 M"
+  - "1700 M"
+
+input:
+  accepted_statuses: ["accepted"]
+  supported_formats: [".jpg", ".jpeg", ".png", ".webp"]
+  require_calibration: false
+  preserve_dimensions: true
+  use_minimal_enhanced_if_available: true
+  use_grid_mask_if_available: true
+
+thresholding:
+  enable_otsu: true
+  enable_fixed: true
+  enable_auto: true
+  fixed_threshold: 168
+  auto_sigma_k: 3.4
+  auto_min_drop: 16.0
+  color_channel: "l_inv_or_dark"  # gray | lab_l | hsv_v | min_bgr | l_inv_or_dark
+  polarity: "auto"                # auto | dark_on_light | light_on_dark
+
+adaptive:
+  enable_mean: false
+  enable_gaussian: true
+  block_size: 101
+  c_mean: 11.0
+  c_gaussian: 12.0
+  polarity: "auto"                # auto | dark_on_light | light_on_dark
+  background_guard_sigma: 3.0
+  use_background_guard: true
+
+color:
+  enable_color: true
+  lab_delta_e_threshold: 25.0
+  lab_chroma_weight: 1.5
+  hsv_sat_excess_min: 24.0
+  hsv_val_drop_min: 26.0
+  rgb_dist_threshold: 38.0
+  # Optional explicit channel ranges [min, max]; null disables hard range override.
+  rgb_range: null
+  hsv_hue_range: null
+  hsv_sat_range: null
+  hsv_val_range: null
+  lab_l_range: null
+  lab_a_range: null
+  lab_b_range: null
+  polarity: "auto"
+
+illumination_aware:
+  enable_illumination_aware: true
+  bg_downscale_factor: 0.25
+  bg_kernel_size: 121
+  mad_sigma_k: 4.5
+  min_intensity_diff: 24.0
+  chroma_delta_e_threshold: 24.0
+  chroma_weight: 1.35
+  use_minimal_enhanced_cross_check: true
+  polarity: "auto"
+
+morphology:
+  open_ksize: 0
+  close_ksize: 3
+  erode_ksize: 0
+  dilate_ksize: 0
+  fill_holes: true
+  max_hole_area_px: 2500
+  use_category_aware_min_area: true
+  default_min_component_area_px: 2
+  # Conservative minimum areas (px) tuned to ~68.8 um/px scale so fine sand is preserved.
+  category_min_component_area:
+    "53 M": 1
+    "75 M": 2
+    "106 M": 2
+    "150 M": 3
+    "212 M": 4
+    "425 M": 8
+    "600 M": 12
+    "850 M": 16
+    "1700 M": 25
+
+grid_awareness:
+  enabled: true
+  connect_distance_px: 3
+  particle_chroma_delta_e: 20.0
+  particle_sat_excess: 18.0
+  grid_residue_max_area_px: 36
+  suppress_isolated_grid_residue: true
+  exclude_corner_fiducials: true
+  corner_margin_fraction: 0.035
+  corner_blue_excess_min: 6.0
+  record_uncertainty_mask: true
+  damage_warning_overlap_ratio: 0.45
+
+selection:
+  enabled_methods: ["otsu", "adaptive_gaussian", "color", "illumination_aware"]
+  strategy: "balanced_score"      # balanced_score | consensus | fixed_priority
+  priority_order: ["illumination_aware", "color", "otsu", "adaptive_gaussian", "auto_threshold", "adaptive_mean", "fixed"]
+  weight_fg_plausibility: 0.20
+  weight_bg_cleanliness: 0.25
+  weight_boundary_alignment: 0.25
+  weight_noise_penalty: 0.15
+  weight_consensus: 0.15
+  save_all_candidates: true
+
+quality:
+  min_foreground_fraction: 0.0015
+  max_foreground_fraction: 0.65
+  max_background_noise_fraction: 0.08
+  min_boundary_edge_score: 0.12
+  max_noise_speckle_fraction: 0.85
+  max_hole_ratio: 0.45
+  min_quality_score: 0.35
+  allow_empty_mask: false
+
+outputs:
+  mask_format: ".png"
+  overlay_alpha: 0.42
+  save_raw_masks: true
+  save_refined_masks: true
+  save_overlays: true
+  save_background_vis: true
+  save_candidates: true
+  save_comparisons: true
+  save_debug: false
+  max_debug_preview_width: 1400
+  max_category_sheet_samples: 6
+  overwrite_existing: false
+
+batch:
+  checkpoint_every: 20
+  resume_skip_existing: false

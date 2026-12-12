@@ -1,18 +1,20 @@
-# SandVision / Sand Incubin — Dataset Management, Module 1 Calibration & Module 2 Enhancement
+# SandVision / Sand Incubin — Dataset Management, Calibration, Enhancement & Segmentation (Modules 0–3)
 
-This repository implements the foundational non-destructive data, geometric calibration, and image-enhancement pipelines for **SandVision**:
+This repository implements the foundational non-destructive data, geometric calibration, image-enhancement, and particle-segmentation pipelines for **SandVision**:
 
 - **Module 0 — Dataset Management, Validation & Configuration** (`src/dataset_manager/`): scans `Raw Images/`, validates the dataset, detects duplicates for review, builds manifests/reports/charts, and creates reproducible group-aware train/validation/test splits.
 - **Module 1 — Image Acquisition, Geometric Preprocessing & Camera Calibration** (`src/` + `config/settings.yaml`): extracts EXIF metadata and links Module 0 `image_id`s, detects the four blue `+` corner marks on the physical `7×9` (1 in × 1 in cell) grid, validates quad geometry, performs single-warp perspective correction, calibrates pixel-to-millimetre/micron scale (`PPI` and `µm/px`), evaluates blur/exposure/contrast/sand-presence quality gates, and writes standardized outputs, calibration JSON, manifest CSV, and structured debug overlays.
 - **Module 2 — Image Enhancement, Background Normalization & Grid Suppression** (`src/enhancement/` + `config/enhancement.yaml`): transforms the `257` accepted Module 1 crops into illumination-normalized, conservatively denoised, contrast-enhanced, and grid-suppressed segmentation-ready outputs while protecting sand particles crossing grid rulings and preserving physical scale calibration and exact pixel dimensions.
+- **Module 3 — Particle & Background Segmentation** (`src/segmentation/` + `config/segmentation.yaml`): consumes the `257` accepted Module 2 enhanced images (plus optional `minimal_enhanced` and `grid_masks`), evaluates classical global thresholding, adaptive Gaussian thresholding, background-relative colour segmentation, and illumination-aware segmentation, applies category-aware morphology and grid-aware particle preservation, and outputs exact `uint8` `{0, 255}` masks, reference-free proxy quality diagnostics, and comparison sheets.
 
 ## Data safety (strict)
 
 - Original photos in `Raw Images/` are treated as **read-only**. No code modifies, deletes, renames, or moves files in `Raw Images/`.
-- `Mix/` and `All photos sand/` are **completely excluded and untouched**. They are never scanned, copied, modified, or referenced by Module 0, Module 1, or Module 2 outputs.
+- `Mix/` and `All photos sand/` are **completely excluded and untouched**. They are never scanned, copied, modified, or referenced by Module 0, Module 1, Module 2, or Module 3 outputs.
 - Module 0 writes only derived artifacts under `dataset/manifests/`, `dataset/splits/`, and `dataset/duplicates/`.
 - Module 1 writes only derived crops, manifests, calibration metadata, and reports under `dataset/processed/`, `dataset/review/`, `dataset/calibration/`, `dataset/manifests/`, and `outputs/`.
 - Module 2 reads `dataset/processed/`, `dataset/calibration/calibration.json`, and `dataset/manifests/preprocessing_manifest.csv` strictly **read-only**, and writes only derived artifacts under `dataset/enhanced/`, `outputs/reports/module2/`, and `outputs/debug/module2/`.
+- Module 3 reads `dataset/enhanced/` and `dataset/enhanced/manifests/enhancement_manifest.csv` strictly **read-only**, and writes only derived artifacts under `dataset/segmented/`, `outputs/reports/module3/`, and `outputs/debug/module3/`.
 - Duplicate detection is **review-only**: duplicates are reported in CSV/manifests but never auto-deleted or auto-merged.
 - Absent camera metadata (`camera_height`, `capture_session_id`) is preserved as `None`/`null` and never fabricated.
 
@@ -26,7 +28,8 @@ This repository implements the foundational non-destructive data, geometric cali
 ├── config/
 │   ├── dataset.yaml             # Module 0 dataset config (categories, outputs, validation, splitting, duplicates)
 │   ├── settings.yaml            # Module 1 acquisition, 7x9 geometry, calibration, quality, and output config
-│   └── enhancement.yaml         # Module 2 illumination, denoising, contrast, grid detection/suppression, and QC config
+│   ├── enhancement.yaml         # Module 2 illumination, denoising, contrast, grid detection/suppression, and QC config
+│   └── segmentation.yaml        # Module 3 thresholding, adaptive, colour, illumination-aware, morphology, grid-aware, and QC config
 ├── src/
 │   ├── __init__.py
 │   ├── main.py                  # Module 1 CLI entry point (--module {all,acquisition,geometry,calibration,quality})
@@ -66,6 +69,22 @@ This repository implements the foundational non-destructive data, geometric cali
 │   │   ├── quality.py           # M2.8: Accepted / review / rejected integrity gates
 │   │   ├── visualization.py     # Per-image 2x4 sheets & category comparison sheets
 │   │   └── pipeline.py          # Parallel checkpointed batch runner & lossless --resume
+│   ├── segmentation/            # Module 3 package (Particle & Background Segmentation)
+│   │   ├── __init__.py          # Public exports
+│   │   ├── __main__.py          # Module 3 CLI (python -m src.segmentation)
+│   │   ├── config.py            # SegmentationSettings & sub-configs synced with config/segmentation.yaml
+│   │   ├── models.py            # Typed dataclasses, BaseSegmenter, SegmenterRegistry
+│   │   ├── image_loader.py      # Read-only discovery of accepted Module 2 enhanced images & metadata
+│   │   ├── thresholding.py      # Otsu, fixed & auto global thresholding with polarity inference
+│   │   ├── adaptive_segmentation.py # Adaptive mean/gaussian thresholding + MAD background speckle guard
+│   │   ├── color_analysis.py    # Background-relative CIE LAB ΔE + HSV/RGB colour segmentation & overrides
+│   │   ├── background_analysis.py # Illumination-aware local background estimation & foreground segmentation
+│   │   ├── morphology.py        # Category-aware min-area filtering & bounded hole filling
+│   │   ├── mask_refinement.py   # Grid-aware crossing-particle geodesic preservation & corner fiducial removal
+│   │   ├── metrics.py           # Reference-free proxy metrics + optional ground-truth IoU/Dice evaluator
+│   │   ├── quality.py           # Balanced proxy scoring, candidate selection & quality gates
+│   │   ├── visualization.py     # Overlay, background, candidate grid, per-image & category comparison sheets
+│   │   └── pipeline.py          # Parallel checkpointed batch runner & lossless --resume
 │   └── dataset_manager/         # Module 0 package
 │       ├── __init__.py          # Public package exports
 │       ├── __main__.py          # Module 0 CLI (scan/validate/duplicates/manifest/split/report/all)
@@ -83,11 +102,12 @@ This repository implements the foundational non-destructive data, geometric cali
 │   ├── calibration/             # Module 1 outputs: calibration.json
 │   ├── processed/               # Module 1 accepted 7x9 rectified crops (257 crops, READ-ONLY to M2)
 │   ├── review/                  # Module 1 flagged originals/cases (2 in 106 M)
-│   └── enhanced/                # Module 2 segmentation-ready outputs, grid_masks/, intermediate/, comparison/, manifests/
+│   ├── enhanced/                # Module 2 segmentation-ready outputs (257 crops, READ-ONLY to M3)
+│   └── segmented/               # Module 3 final uint8 {0,255} masks, refined_masks/, overlays/, candidates/, comparisons/, manifests/
 ├── outputs/
-│   ├── reports/                 # Module 1 reports + module2/ (summary.json, category_summary.json, CSVs)
-│   └── debug/                   # Module 1 marker/perspective/quality + module2/ (comparisons/, grid_detection/, grid_masks/, suppression/)
-├── tests/                       # 195 automated pytest tests (Module 0 + Module 1 + Module 2)
+│   ├── reports/                 # Module 1, module2/, and module3/ reports
+│   └── debug/                   # Module 1, module2/, and module3/ debug visualizations
+├── tests/                       # 257 automated pytest tests (Modules 0 + 1 + 2 + 3)
 ├── requirements.txt
 └── README.md
 ```
@@ -145,6 +165,21 @@ Controls enhancement, grid detection/suppression, standardized bundles, quality 
 - `grid_suppression.*` — `method: "soft_suppression"`, `soft_strength: 0.90`, `local_bg_band_px: 8`, `protect_particles: true`, `particle_edge_grad_threshold: 26.0`, `preserve_minimal_enhanced: true`.
 - `quality.*` — `min_edge_preservation: 0.72`, `min_gradient_retention: 0.70`, `min_contrast_retention: 0.65`, `min_laplacian_retention: 0.55`, `min_grid_confidence: 0.35`, `max_modified_fraction: 0.12`, `min_non_grid_ssim: 0.80`.
 - `encoding.*` & `batch.*` — `jpeg_quality: 95`, `mask_format: ".png"`, `intermediate_format: ".jpg"`, `checkpoint_every: 20`, `resume_skip_existing: false`.
+
+### Module 3 — `config/segmentation.yaml`
+
+Controls candidate segmenters, category-aware morphology, grid-aware refinement, proxy quality selection, outputs, and batching:
+
+- `paths.*` — read-only Module 2/1/0 inputs (`enhancement_manifest`, `enhanced_dir`, `minimal_enhanced_dir`, `grid_masks_dir`, `processed_dir`, `calibration_json`, `preprocessing_manifest`, `dataset_config_path`) and Module 3 outputs (`segmented_dir`, `masks_dir`, `refined_masks_dir`, `overlays_dir`, `background_dir`, `candidates_dir`, `comparisons_dir`, `manifests_dir`, `reports_dir`, `debug_dir`).
+- `input.*` — `accepted_statuses: ["accepted"]`, `preserve_dimensions: true`, `use_minimal_enhanced_if_available: true`, `use_grid_mask_if_available: true`.
+- `thresholding.*` — `otsu`, `fixed` (`168`), `auto_threshold` (`auto_sigma_k: 3.4`, `auto_min_drop: 16.0`), `color_channel: "l_inv_or_dark"`, `polarity: "auto"`.
+- `adaptive.*` — `enable_gaussian: true`, `enable_mean: false`, `block_size: 101`, `c_gaussian: 12.0`, `background_guard_sigma: 3.0`, `use_background_guard: true`.
+- `color.*` — `lab_delta_e_threshold: 25.0`, `lab_chroma_weight: 1.5`, `hsv_sat_excess_min: 24.0`, `hsv_val_drop_min: 26.0`, `rgb_dist_threshold: 38.0`, plus optional explicit `rgb_range`/`hsv_*_range`/`lab_*_range` overrides.
+- `illumination_aware.*` — `bg_downscale_factor: 0.25`, `bg_kernel_size: 121`, `mad_sigma_k: 4.5`, `min_intensity_diff: 24.0`, `chroma_delta_e_threshold: 24.0`, `use_minimal_enhanced_cross_check: true`.
+- `morphology.*` — `close_ksize: 3`, `fill_holes: true`, `max_hole_area_px: 2500`, `use_category_aware_min_area: true` (`53 M: 1`, `75 M: 2`, `106 M: 2`, `150 M: 3`, `212 M: 4`, `425 M: 8`, `600 M: 12`, `850 M: 16`, `1700 M: 25` px).
+- `grid_awareness.*` — `connect_distance_px: 3`, `particle_chroma_delta_e: 20.0`, `particle_sat_excess: 18.0`, `grid_residue_max_area_px: 36`, `exclude_corner_fiducials: true`, `corner_margin_fraction: 0.035`, `damage_warning_overlap_ratio: 0.45`.
+- `selection.*` & `quality.*` — `enabled_methods: ["otsu", "adaptive_gaussian", "color", "illumination_aware"]`, `strategy: "balanced_score"` (weights: FG plausibility `0.20`, BG cleanliness `0.25`, boundary alignment `0.25`, noise penalty `0.15`, consensus `0.15`), `min_foreground_fraction: 0.0015`, `max_foreground_fraction: 0.65`, `min_quality_score: 0.35`.
+- `outputs.*` & `batch.*` — `mask_format: ".png"`, `overlay_alpha: 0.42`, `overwrite_existing: false`, `checkpoint_every: 20`, `resume_skip_existing: false`.
 
 ## Module 0 CLI usage
 
@@ -365,21 +400,80 @@ py -m src.enhancement --image IMG20261028144902.jpg --dry-run
 - **No synthetic super-resolution:** Module 2 preserves Module 1 physical scale calibration (`~68.83 µm/px` mean, `63.44 – 145.90 µm/px`). Image enhancement and grid suppression cannot synthetically recover optical sub-pixel detail below `~1 px` for `53 µm` particles.
 - **Module 3+ boundary:** Module 2 stops at clean, background-normalized, grid-suppressed images and quality reports. Particle segmentation masks, grain counting, PSD curves, and classification belong to Module 3+.
 
+## Module 3 — Particle & Background Segmentation
+
+Module 3 reads only accepted Module 2 outputs (`dataset/enhanced/`, `dataset/enhanced/manifests/enhancement_manifest.csv`, plus optional `minimal_enhanced` and `grid_masks`, strictly read-only) and produces exact `uint8` `{0, 255}` particle segmentation masks, morphological/grid-aware refinements, reference-free proxy metrics, and visual comparisons without altering pixel dimensions or upstream data.
+
+### Architecture & Methods
+
+1. **Candidate Segmentation (`src/segmentation/`):**
+   - **Global Thresholding (`thresholding.py`):** `otsu`, `fixed`, and `auto_threshold` across configurable channels (`l_inv_or_dark` default, `gray`, `lab_l`, `hsv_v`, `min_bgr`) with robust polarity inference (`dark_on_light` / `light_on_dark`).
+   - **Adaptive Thresholding (`adaptive_segmentation.py`):** `adaptive_gaussian` (default `block_size=101, c_gaussian=12.0`) and `adaptive_mean` with a `3.0 sigma` MAD flat-background speckle guard.
+   - **Color-Based Segmentation (`color_analysis.py`):** Background-relative CIE LAB $\Delta E$ (`lab_chroma_weight=1.5`), HSV saturation excess / value drop, RGB distance, and optional explicit range overrides.
+   - **Illumination-Aware Segmentation (`background_analysis.py`):** `0.25x` downscaled `121×121` local paper-background estimation + MAD noise floor + chroma cue + optional `minimal_enhanced` cross-check.
+   - **Learned Plugin Hook (`models.py`):** `BaseSegmenter` & `SegmenterRegistry` allow registering future neural models (UNet, Mask R-CNN, SAM) seamlessly alongside classical candidates.
+2. **Morphology & Grid-Aware Refinement (`morphology.py`, `mask_refinement.py`):**
+   - Applies morphological closing (`close_ksize=3`), bounded hole filling (`max_hole_area_px=2500`), and category-aware minimum component filtering calibrated to `~68.8 µm/px` (`1 px` at `53 M` up to `25 px` at `1700 M`).
+   - Expands Module 2's `grid_mask` into a `7×7` (`3 px` halo) zone, preserves crossing sand grains via `cv2.erode(non_grid_fg, cross_3x3)`-seeded geodesic dilation + chromatic/chroma-gated HSV saturation evidence, removes isolated neutral grid residue (`<= 36 px`), excludes the 4 corner blue `+` calibration marks (`corner_margin_fraction=0.035`), and records uncertain grid regions.
+3. **Reference-Free Proxy Evaluation & Selection (`metrics.py`, `quality.py`, `pipeline.py`):**
+   - Evaluates each candidate with `metric_kind="proxy_no_ground_truth"` (foreground fraction, background contamination, Sobel boundary edge alignment, speckle/noise estimate, hole ratio, grid overlap, and inter-method consensus) and selects the best passing candidate using `balanced_score`.
+   - Routes failed/empty candidates to `outputs/reports/module3/review_queue.csv` and `outputs/debug/module3/failures/` without writing misleading final masks.
+   - Provides `compute_mask_iou` and `evaluate_against_ground_truth` for Module 5 once pixel-level ground-truth masks exist.
+
+### Module 3 CLI usage
+
+```powershell
+# Full Module 3 pipeline across all 257 accepted Module 2 images
+py -m src.segmentation --workers 2
+
+# Resume an interrupted batch cleanly (preserves accepted masks, retries error rows)
+py -m src.segmentation --resume --workers 2
+
+# Filter by category, limit, image, or candidate method(s)
+py -m src.segmentation --category "53 M" --limit 5 --dry-run
+py -m src.segmentation --image IMG20261028155902.jpg --method all --force --save-debug
+```
+
+### Module 3 outputs
+
+- `dataset/segmented/<category>/<stem>.png` — final `uint8` `{0, 255}` binary segmentation masks (`257` masks, exact `(H, W)` preserved).
+- `dataset/segmented/masks/<category>/*_raw_mask.png` & `refined_masks/<category>/*_refined_mask.png` — pre- and post-refinement binary masks.
+- `dataset/segmented/overlays/`, `background/`, `candidates/`, `comparisons/` — overlay images, background diagnostics, multi-method candidate grids, per-image comparison sheets, and `9` category comparison sheets (`comparisons/category_*_comparison.png`).
+- `dataset/segmented/manifests/segmentation_manifest.csv` — 257-row manifest linking Module 0/1/2 IDs, calibration, selected method, proxy metrics, and explicit `ground_truth_available=False` / `metric_kind=proxy_no_ground_truth`.
+- `outputs/reports/module3/` — `summary.json`, `category_summary.json`, `method_comparison.json`, `review_queue.csv`.
+
+### Current Module 3 dataset snapshot (`dataset/enhanced/`, n = 257)
+
+- **Batch outcome:** `257` total → **`257` accepted**, **`0` review**, **`0` errors** (`review_queue.csv` empty).
+- **Selected methods (`257/257`):** `illumination_aware` (`135`), `color` (`83`), `adaptive_gaussian` (`25`), `otsu` (`14`).
+- **Overall proxy statistics (`n = 257`, `metric_kind="proxy_no_ground_truth"`):**
+  - `foreground_percentage`: mean **`9.6708%`** | `connected_component_count`: mean **`6783.84`**
+  - `composite_proxy_score`: mean **`0.8999`** (range `0.8184 – 0.9418`)
+  - `background_contamination`: mean **`0.017296`** | `boundary_edge_alignment`: mean **`0.9214`** | `noise_estimate`: mean **`0.0199`**
+  - `grid_region_overlap`: mean **`0.0597`** (`grid_damage_warnings = 0`)
+  - `dimensions_preserved`: **`True`** (`257/257`), `invalid_pixel_count`: **`0`** (`257/257` exact `{0, 255}` `uint8`).
+
+### Honest segmentation scope & limitations
+
+- **No ground-truth accuracy claimed:** IoU, Dice, Precision, and Recall are `null` (`ground_truth_available=False`) until manual pixel annotations are created in Module 5.
+- **Coarse spatial resolution on fine sieves:** At `~68.83 µm/px` (`63.44 – 145.90 µm/px`), `53 µm` grains are `< 1 px`; segmentation captures fine-sand cluster footprints and resolved dark/chromatic grains rather than true individual `53 µm` grain silhouettes.
+- **Touching particles:** Neighboring grains in contact remain merged inside shared foreground components; watershed / instance separation and per-grain sizing belong to Module 4.
+
 ## Testing
 
 Run from the repository root:
 
 ```powershell
-# Pytest (preferred — runs all 195 tests including parametrized Module 2 cases)
+# Pytest (preferred — runs all 257 tests across Modules 0, 1, 2, and 3)
 py -m pytest -v
 
-# Standard-library unittest runner (runs 180 unittest-compatible tests)
+# Standard-library unittest runner (runs 242 unittest-compatible tests)
 py -m unittest discover -s tests -v
 ```
 
-The automated tests use synthetic fixtures/temp paths and do not require modifying `Raw Images/` or `dataset/processed/`.
+The automated tests use synthetic fixtures/temp paths and do not require modifying `Raw Images/`, `dataset/processed/`, or `dataset/enhanced/`.
 
 ## Source directories & exclusion statement
 
 - **Used by pipelines:** `Raw Images/` only (read-only).
-- **Excluded and untouched:** `Mix/` and `All photos sand/` are completely excluded from scanning, validation, manifests, duplicate detection, splitting, and preprocessing outputs. No code in this repository modifies them.
+- **Excluded and untouched:** `Mix/` and `All photos sand/` are completely excluded from scanning, validation, manifests, duplicate detection, splitting, preprocessing, enhancement, and segmentation outputs. No code in this repository modifies them.

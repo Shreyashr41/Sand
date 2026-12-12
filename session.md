@@ -2,38 +2,39 @@
 
 ## Goal and Scope
 - Project: `D:\Projects\Sand Incubin` — SandVision industrial computer vision foundation.
-- Active Task: **Module 2 — Image Enhancement, Background Normalization & Grid Suppression** (**COMPLETED**).
-- Module 0 & Module 1 Status: **COMPLETE & PRESERVED** (`Raw Images/` `259` and `dataset/processed/` `257` untouched).
-- Input scope: **`dataset/processed/`** (`257` accepted Module 1 crops across `53 M`..`1700 M`, class IDs `0..8`) joined read-only with `dataset/manifests/preprocessing_manifest.csv` and `dataset/calibration/calibration.json`.
+- Active Task: **Module 3 — Particle & Background Segmentation** (**COMPLETED**).
+- Module 0, Module 1 & Module 2 Status: **COMPLETE & PRESERVED** (`Raw Images/` `259`, `dataset/processed/` `257`, `dataset/enhanced/` `257` untouched).
+- Input scope: **`dataset/enhanced/`** (`257` accepted Module 2 enhanced images across `53 M`..`1700 M`, class IDs `0..8`) joined read-only with `dataset/enhanced/manifests/enhancement_manifest.csv`, `minimal_enhanced`, and `grid_masks`.
 - **Strict Data Safety & Restrictions**:
-  - Never modify, delete, rename, or move originals in `Raw Images/` (`259`) or `dataset/processed/` (`257`). Never scan/touch `Mix/` (`21`) or `All photos sand/` (`382`).
-  - No particle segmentation masks, grain counting, PSD estimation, or classification/training (Module 3+).
-  - Preserve exact image `(H, W)` dimensions and `microns_per_pixel` calibration; never claim enhancement recovers sub-pixel detail `< 1 px` (`~68.83 µm/px` mean scale).
+  - Never modify, delete, rename, or move originals in `Raw Images/` (`259`), `dataset/processed/` (`257`), or `dataset/enhanced/` (`257`). Never scan/touch `Mix/` (`21`) or `All photos sand/` (`382`).
+  - Binary masks must use exact `uint8` `{0, 255}` with preserved `(H, W)` dimensions.
+  - Report only reference-free proxy metrics (`metric_kind="proxy_no_ground_truth"`); explicitly note `IoU/Dice/Precision/Recall` require Module 5 annotations.
 
 ## Current Plan and Step
-- **M1 Steps 1–7 (Module 0 + Module 1)**: **COMPLETED** (`116/116` baseline tests, `257` processed + `2` review in `106 M`).
-- **M2 Step 1 (Audit `dataset/processed/` Appearance & Grid Geometry)**: **COMPLETED**.
-  - Audited representative crops (`53 M`, `150 M`, `1700 M`) and geometry priors: `safe_margin_fraction=0.015` keeps all `10` interior horizontal and `8` interior vertical dark rulings within `[-9, +11] px` across crops.
-- **M2 Step 2 (Config & Core Modules M2.2–M2.4 via OpenCode `opencode/deepseek-v4.1-flash-free`)**: **COMPLETED**.
-  - Created `config/enhancement.yaml` (`src/enhancement/config.py`), `src/enhancement/illumination.py` (M2.2), `src/enhancement/denoising.py` (M2.3), `src/enhancement/contrast.py` (M2.4), and `64` unit tests (`test_module2_{config,illumination,denoising,contrast}.py`).
-- **M2 Step 3 (Grid Detection, Suppression, Normalization, Quality, Visualization & CLI via Antigravity `gemini-4-hydrogen`)**: **COMPLETED**.
-  - Created `src/enhancement/{__init__,models,image_io,grid_detection,grid_suppression,normalization,metrics,quality,visualization,pipeline,__main__}.py` and `15` unit/integration tests (`test_module2_{grid_detection,grid_suppression,quality,pipeline}.py`).
-- **M2 Step 4 (Visual Inspection, Parameter Tuning, Speed Optimization & Lossless Resume)**: **COMPLETED**.
-  - Fixed dilation orientation bug (horizontal mask dilated vertically, vertical mask dilated horizontally), tuned `soft_strength=0.90` + 1 px collar feathering + `particle_protection_sat_diff=20.0`, added downscaled background convolutions (`0.25x` / `0.5x`) and `.jpg` (`Q=95`) intermediates, and implemented lossless `--resume` preservation of `quality_report.csv`, `grid_detection_report.csv`, and all 9 `category_*_comparison.png` sheets.
-- **M2 Step 5 (Full 257-Image Run, Visual QC, Regression & Documentation)**: **COMPLETED**.
-  - Executed `py -m src.enhancement --resume --workers 2` (exit 0): **`257 / 257` accepted, `0` review, `0` rejected, `0` errors**.
-  - Verified `horizontal_lines=10`, `vertical_lines=8` on **`257/257`** crops (`grid_confidence` mean `0.9998`, `0.9917–1.0000`), `grid_coverage` mean `5.79%`, `percent_image_modified` mean `5.50%`, `grid_residual_intensity` mean `0.1388`, `edge_preservation_score=1.0000`, `gradient_retention=1.0000`, `laplacian_retention=1.0000`, `local_contrast_retention` mean `0.9147`, `non_grid_ssim` mean `0.9995`, `dimensions_retained=True`, `calibration_preserved=True`, `no_corruption=True`.
-  - Visually inspected per-image 2×4 sheets across all 9 classes (`53 M`..`1700 M`), grid masks, and category sheets (`53 M`, `75 M`, `106 M`, `1700 M`).
-  - Verified `py -m pytest -q` (**195 passed**), `py -m unittest discover -s tests -q` (**180 OK**), `py -m src.dataset_manager validate` (**259/259 valid**), and synchronized `README.md`, `CONTEXT.md`, `session.md`, and `log.md`.
+- **M1 Steps 1–7 (Module 0 + Module 1)**: **COMPLETED** (`116/116` tests, `257` processed + `2` review in `106 M`).
+- **M2 Steps 1–5 (Module 2)**: **COMPLETED** (`195/195` tests, `257/257` accepted).
+- **M3 Step 1 (Config & Candidate Segmentation Methods via OpenCode `opencode/deepseek-v4.1-flash-free`)**: **COMPLETED**.
+  - Created `src/segmentation/thresholding.py`, `src/segmentation/adaptive_segmentation.py`, `src/segmentation/color_analysis.py`, and `47` unit tests in `tests/test_module3_{config,thresholding,adaptive,color_analysis}.py`.
+- **M3 Step 2 (Config, Background Analysis, Morphology, Grid-Aware Refinement, Quality, Metrics, Visualization, CLI & Pipeline via Antigravity `gemini-4-hydrogen`)**: **COMPLETED**.
+  - Created `config/segmentation.yaml` and `src/segmentation/{__init__,__main__,config,models,image_loader,background_analysis,morphology,mask_refinement,metrics,quality,visualization,pipeline}.py` plus `14` tests in `tests/test_module3_{morphology,mask_refinement,quality,pipeline}.py`.
+- **M3 Step 3 (Speed Optimization, Grid-Mask Refinement Fixes, Memory & Resume Hardening)**: **COMPLETED**.
+  - Added deterministic `[::4, ::4]` quantile/median sampling (`_sample_for_stats`) across thresholding, adaptive background guard, color analysis, illumination-aware analysis, and proxy metrics.
+  - Fixed `src/segmentation/mask_refinement.py`: `k_step` bug, `7×7` (`3 px` halo) `gm_zone` expansion, `cv2.erode(non_grid_fg, cross_3x3)` geodesic seeding (removing `dist_map >= 3.5`), HSV saturation gated by `chroma_dist >= 5.0` inside `gm_zone`, and suppressed false `grid_damage_warning` when isolated neutral residue is removed.
+  - Added buffer deletion + `gc.collect()` in `src/segmentation/pipeline.py` and fixed `--resume` / `allow_overwrite=False` to require `existing_rec.status == "accepted"` so `status == "error"` manifest rows always retry even when stale PNG files exist.
+- **M3 Step 4 (Full 257-Image Batch Execution, Exact Report Merge, Visual QC, Final Regression & Docs)**: **COMPLETED**.
+  - Completed `257 / 257` accepted Module 2 images across 4 resumed chunks (`160 + 70 + 8 + 19 = 257`): **`257` accepted, `0` review, `0` errors**.
+  - Merged the 4 chunk `method_comparison` snapshots into exact `257`-image `outputs/reports/module3/method_comparison.json`.
+  - Audited all `257` final masks (`missing=0`, `dim_mismatch=0`, `bad_dtype=0`, `bad_vals=0`, `9` category comparison sheets) and visually inspected `category_{53,75,212,425,850,1700}_M_comparison.png`.
+  - Added `test_resume_retries_error_even_with_stale_mask` to `tests/test_module3_pipeline.py` and verified `py -m pytest -q` (**257 passed**), `py -m unittest discover -s tests -q` (**242 OK**), and `py -m src.dataset_manager validate` (**259/259 valid**).
 
 ## Decisions Made (with Reason)
-- **Geometry-prior grid detection (`margin_fraction=0.015`)**: Exploits Module 1's homography crop border so interior `10 H × 8 V` line positions are anchored locally before refinement, yielding 100% grid lock (`10 H / 8 V` on all `257` crops) and eliminating `1700 M` coarse-grain false positives.
-- **Particle-protected soft grid suppression**: `particle_protection_sat_diff=20.0` preserves warm brown/amber sand grains crossing grid lines while `soft_strength=0.90` + 1 px collar feathering removes thin `~4–6 px` rulings with zero edge/gradient loss (`edge_preservation=1.0000`, `non_grid_ssim=0.9995`).
-- **Dual-branch outputs**: Saves both grid-suppressed segmentation-ready outputs (`dataset/enhanced/<category>/`) and pre-suppression minimal-enhanced copies (`dataset/enhanced/intermediate/minimal_enhanced/`).
-- **Performance & lossless resume**: Downscaled illumination/BG estimation + `.jpg` intermediates (`Q=95`) + `20`-image checkpointing + `--resume` reconstruction of CSV reports and category comparison sheets.
+- **Balanced Proxy Selection (`illumination_aware`: 135, `color`: 83, `adaptive_gaussian`: 25, `otsu`: 14)**: Fine sand (`53 M`, `75 M`, `106 M`) prefers colour & adaptive Gaussian cues for dense low-contrast mineral speckles, while medium/coarse sand (`212 M`–`1700 M`) cleanly selects `illumination_aware` (`0.920–0.936` composite score).
+- **7×7 `gm_zone` + Eroded Geodesic Grid Protection**: Prevents anti-aliased grid halos from leaking along rulings while preserving real sand particles crossing grid lines.
+- **Category-Aware Min Area (`1` px at `53 M` .. `25` px at `1700 M`)**: Aligned to `~68.83 µm/px` physical calibration so fine particles are not wiped out while coarse-class sensor noise is suppressed.
+- **Strict Proxy Metric Labeling**: Every manifest row and JSON report explicitly sets `metric_kind="proxy_no_ground_truth"`, `ground_truth_available=False`, and `iou/dice/precision/recall=null` until Module 5 annotations.
 
 ## Open Questions and Blockers
-- None. Module 2 is **COMPLETE**; ready for Module 3 when requested by the user.
+- None. Module 3 is **COMPLETE**; ready for Module 4 (particle separation / morphological feature extraction / PSD) when requested.
 
 ## Next Action
-- All project `.md` state files ([README.md](README.md), [CONTEXT.md](CONTEXT.md), [session.md](session.md), [log.md](log.md)) are saved and synchronized through Module 2 completion; await user instructions for Module 3+.
+- All project `.md` files ([README.md](README.md), [CONTEXT.md](CONTEXT.md), [session.md](session.md), [log.md](log.md)) are synchronized through Module 3 completion; present the final report to the user.

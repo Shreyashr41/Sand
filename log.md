@@ -86,3 +86,13 @@
   - Visually inspected 2×4 sheets across all 9 classes, grid masks, and 6-sample category sheets (`53 M`, `75 M`, `106 M`, `1700 M`).
   - Verified: `py -m pytest -q` (**195 passed**), `py -m unittest discover -s tests -q` (**180 OK**), `py -m src.dataset_manager validate` (**259/259 valid**); `Raw Images/` (`259`) & `dataset/processed/` (`257`) untouched.
   - Updated docs: `README.md`, `CONTEXT.md`, `session.md`, `log.md`. Module 2 COMPLETE.
+- **2026-12-12T15:00+05:30 | OpenCode (`opencode/deepseek-v4.1-flash-free`) + Antigravity (`gemini-4-hydrogen`) | Implement Module 3 (`src/segmentation/`) & `61` initial tests | PASS**
+  - Files (`deepseek-v4.1-flash-free`): `src/segmentation/thresholding.py`, `src/segmentation/adaptive_segmentation.py`, `src/segmentation/color_analysis.py`, `tests/test_module3_{config,thresholding,adaptive,color_analysis}.py` (`47` tests).
+  - Files (`gemini-4-hydrogen`): `config/segmentation.yaml`, `src/segmentation/{__init__,__main__,config,models,image_loader,background_analysis,morphology,mask_refinement,metrics,quality,visualization,pipeline}.py`, `tests/test_module3_{morphology,mask_refinement,quality,pipeline}.py` (`14` tests).
+- **2026-12-12T15:20+05:30 | Antigravity (`gemini-4-hydrogen`) | Speed sampling, grid-mask refinement fixes, memory cleanup & `--resume` retry hardening | PASS**
+  - Changes: `[::4, ::4]` quantile/median sampling across segmentation & metrics modules; `mask_refinement.py` (`7×7` `gm_zone`, `cv2.erode(cross_3x3)` geodesic seeding, `chroma_dist >= 5.0` saturation gating, fixed `k_step` and `grid_damage_warning`); `pipeline.py` (buffer deletion + `gc.collect()` + retry `status == "error"` rows even with stale PNGs).
+- **2026-12-12T15:30+05:30 | Antigravity (`gemini-4-hydrogen`) | Full 257-image Module 3 batch, `method_comparison.json` merge, mask audit, visual QC & final regression | PASS**
+  - Batch (`257/257` accepted, `0` review, `0` errors): `illumination_aware=135`, `color=83`, `adaptive_gaussian=25`, `otsu=14`; mean FG `9.6708%`, mean composite proxy score `0.8999` (`0.8184–0.9418`), mean `grid_region_overlap=0.0597`, `grid_damage_warnings=0`; all `257` masks verified `uint8` `{0, 255}` with exact `(H, W)`.
+  - Added `test_resume_retries_error_even_with_stale_mask` in `tests/test_module3_pipeline.py` (`62` Module 3 tests total).
+  - Verified: `py -m pytest -q` (**257 passed**), `py -m unittest discover -s tests -q` (**242 OK**), `py -m src.dataset_manager validate` (**259/259 valid**); `Raw Images/` (`259`), `Mix/` (`21`), `All photos sand/` (`382`), `dataset/processed/` (`257`), and `dataset/enhanced/` (`257`) untouched.
+  - Updated docs: `README.md`, `CONTEXT.md`, `session.md`, `log.md`. Module 3 COMPLETE.
