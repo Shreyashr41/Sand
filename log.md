@@ -74,3 +74,15 @@
 - **2026-12-11T22:21+05:30 | Antigravity (`gemini-4-hydrogen`) | Save consolidated project context (`CONTEXT.md`) & synchronize all `.md` files | PASS**
   - Files: `CONTEXT.md`, `session.md`, `log.md`, `README.md`.
   - Summary: Captured full Module 0 + Module 1 architecture, invariants, empirical dataset/calibration/quality metrics, output schemas, test inventory (`116/116`), and Module 2+ readiness boundaries.
+- **2026-12-12T12:15+05:30 | OpenCode (`opencode/deepseek-v4.1-flash-free`) + Antigravity (`gemini-4-hydrogen`) | Implement Module 2 (`src/enhancement/`) & 79 unit/integration tests | PASS**
+  - Files (`deepseek-v4.1-flash-free`): `config/enhancement.yaml`, `src/enhancement/illumination.py`, `src/enhancement/denoising.py`, `src/enhancement/contrast.py`, `tests/test_module2_{config,illumination,denoising,contrast}.py` (`64` tests).
+  - Files (`gemini-4-hydrogen`): `src/enhancement/{__init__,config,models,image_io,grid_detection,grid_suppression,normalization,metrics,quality,visualization,pipeline,__main__}.py`, `tests/test_module2_{grid_detection,grid_suppression,quality,pipeline}.py` (`15` tests).
+  - Verified: `py -m pytest -q` (`195 passed`), smoke checks across `53 M`, `150 M`, `1700 M`.
+- **2026-12-12T13:30+05:30 | Antigravity (`gemini-4-hydrogen`) | Visual tuning, performance optimization & lossless `--resume` in `src/enhancement/` | PASS**
+  - Changes: Fixed perpendicular dilation direction (`grid_suppression.py`), tuned `soft_strength=0.90`, `collar_feather_px=1`, `particle_protection_sat_diff=20.0`, added downscaled background convolutions (`0.25x`/`0.5x`), `.jpg` (`Q=95`) intermediates, single-render `grid_overlay` reuse (`visualization.py`), and lossless `--resume` reconstruction of `quality_report.csv`, `grid_detection_report.csv`, and category comparison sheets (`pipeline.py`, `tests/test_module2_pipeline.py`).
+- **2026-12-12T13:55+05:30 | Antigravity (`gemini-4-hydrogen`) | Full 257-image Module 2 batch run, visual inspection, full regression & doc sync | PASS**
+  - Executed: `py -m src.enhancement --resume --workers 2` -> **`257 / 257` accepted, `0` review, `0` rejected, `0` errors**.
+  - Verified metrics (`n=257`): `horizontal_lines=10` & `vertical_lines=8` on `257/257` (`grid_confidence` mean `0.9998`), `grid_coverage` mean `5.79%`, `percent_image_modified` mean `5.50%`, `grid_residual_intensity` mean `0.1388`, `edge_preservation=1.0000`, `gradient_retention=1.0000`, `laplacian_retention=1.0000`, `local_contrast_retention` mean `0.9147`, `non_grid_ssim` mean `0.9995`, `dimensions_retained=True`, `calibration_preserved=True`.
+  - Visually inspected 2×4 sheets across all 9 classes, grid masks, and 6-sample category sheets (`53 M`, `75 M`, `106 M`, `1700 M`).
+  - Verified: `py -m pytest -q` (**195 passed**), `py -m unittest discover -s tests -q` (**180 OK**), `py -m src.dataset_manager validate` (**259/259 valid**); `Raw Images/` (`259`) & `dataset/processed/` (`257`) untouched.
+  - Updated docs: `README.md`, `CONTEXT.md`, `session.md`, `log.md`. Module 2 COMPLETE.

@@ -1,19 +1,19 @@
 # SandVision — Project Context & Architectural State (`CONTEXT.md`)
 
-**Snapshot Date:** `2026-12-11T22:21+05:30`  
+**Snapshot Date:** `2026-12-12T13:55+05:30`  
 **Repository:** `D:\Projects\Sand Incubin` (`https://github.com/Shreyashr41/Sand`)  
-**Completed Modules:** **Module 0** (Dataset Management, Validation & Configuration) + **Module 1** (Image Acquisition, Geometric Preprocessing & Camera Calibration)  
-**Test Suite Status:** **116 / 116 PASS** (`py -m pytest -q` and `py -m unittest discover -s tests -q`)
+**Completed Modules:** **Module 0** (Dataset Management, Validation & Configuration) + **Module 1** (Image Acquisition, Geometric Preprocessing & Camera Calibration) + **Module 2** (Image Enhancement, Background Normalization & Grid Suppression)  
+**Test Suite Status:** **195 / 195 PASS** (`py -m pytest -q`) and **180 / 180 OK** (`py -m unittest discover -s tests -q`)
 
 ---
 
 ## 1. Non-Negotiable Data Safety & Scope Constraints
 
-1. **Source Data Read-Only:** `Raw Images/` (`259` `.jpg` images across 9 categories) MUST never be modified, renamed, moved, or deleted. Pre/post SHA-256 verification confirmed `0` changes across `Raw Images/` (`259`), `Mix/` (`21`), and `All photos sand/` (`382`).
-2. **Strict Folder Exclusions:** `Mix/` and `All photos sand/` are completely excluded from scanning, validation, duplicate detection, splits, manifests, calibration, and preprocessing outputs.
+1. **Source Data Read-Only:** `Raw Images/` (`259` `.jpg` images across 9 categories) and `dataset/processed/` (`257` accepted Module 1 crops) MUST never be modified, renamed, moved, or deleted by downstream stages. Pre/post verification confirmed `0` changes across `Raw Images/` (`259`), `Mix/` (`21`), `All photos sand/` (`382`), and `dataset/processed/` (`257`).
+2. **Strict Folder Exclusions:** `Mix/` and `All photos sand/` are completely excluded from scanning, validation, duplicate detection, splits, manifests, calibration, preprocessing, and enhancement outputs.
 3. **No Fabricated Metadata:** `camera_height` and `capture_session_id` are absent from EXIF and MUST remain `None` / `null` / `""` (never populated from `GPSAltitude` or guessed).
-4. **Honest Resolution Claims:** Current capture scale (`63.44 – 145.90 µm/px`) resolves a `53 µm` particle at `< 2 px`. Never claim micron-level single-grain resolvability without higher-magnification optics and experimental calibration.
-5. **Module Boundary:** Only Module 0 and Module 1 are implemented. Particle detection/segmentation, grain measurement, grid-line removal, and classification/training belong to Module 2+.
+4. **Honest Resolution Claims:** Current capture scale (`63.44 – 145.90 µm/px`, mean `68.83 µm/px`) resolves a `53 µm` particle at `< 2 px`. Module 2 enhancement cannot synthetically recover optical sub-pixel detail `< 1 px`.
+5. **Module Boundary:** Only Module 0, Module 1, and Module 2 are implemented. Particle segmentation masks, grain counting, size distributions (PSD), and classification/training belong to Module 3+.
 
 ---
 
@@ -112,34 +112,46 @@
   - `dataset/manifests/preprocessing_manifest.csv` (`259` rows × `47` columns)
   - `outputs/reports/summary.json`, `outputs/reports/results.csv`
   - `outputs/debug/{marker_detection,perspective,quality}/<category>/<filename>`
-- **Tests (`116` total):**
-  - `tests/test_crosshair_detector.py` (`24` tests — legacy Phase 1 detection/crop/QC)
-  - `tests/test_dataset_manager.py` (`40` tests — Module 0 config/scanner/metadata/validator/duplicate/splitter/reporter/CLI)
-  - `tests/test_module1_acquisition.py` (`7` tests — EXIF/Module 0 lookup/readers)
-  - `tests/test_module1_geometry_calibration.py` (`20` tests — quad validation/homography/crop/calibration/JSON)
-  - `tests/test_module1_quality.py` (`22` tests — blur/exposure/contrast/QC gate integration)
-  - `tests/test_module1_pipeline_cli.py` (`3` tests — end-to-end M1 pipeline + `--module` CLI)
+- **Module 2 Package & Config (`config/enhancement.yaml`, `src/enhancement/`):**
+  - Built jointly via **OpenCode (`opencode/deepseek-v4.1-flash-free`)** (`illumination.py`, `denoising.py`, `contrast.py` + 64 tests) and **Antigravity (`gemini-4-hydrogen`)** (`config.py`, `models.py`, `image_io.py`, `grid_detection.py`, `grid_suppression.py`, `normalization.py`, `metrics.py`, `quality.py`, `visualization.py`, `pipeline.py`, `__main__.py`, `__init__.py` + 15 tests).
+  - **Key Tuned Decisions:** `safe_margin_fraction=0.015` geometry-prior alignment (keeps all `10` H + `8` V grid rulings within `[-9, +11] px` across crops), perpendicular `cv2.dilate` orientation, `soft_strength=0.90` + 1 px collar feathering, `particle_protection_sat_diff=20.0`, 0.25x/0.5x background convolution speedups, `.jpg` (`Q=95`) intermediates, and lossless `--resume`.
+- **Module 2 Derived Artifacts (`257/257` accepted, `0` review, `0` rejected, `0` errors):**
+  - `dataset/enhanced/<category>/<filename>` (`257` segmentation-ready images, exact `(H, W)` preserved)
+  - `dataset/enhanced/intermediate/{minimal_enhanced,illumination,denoised,contrast,contrast_gray}/`
+  - `dataset/enhanced/grid_masks/<category>/*_{grid_mask,grid_h,grid_v}.png`
+  - `dataset/enhanced/comparison/<category>/*_comparison.png` (2×4 sheets)
+  - `dataset/enhanced/manifests/enhancement_manifest.csv` (`257` rows × `37` columns)
+  - `outputs/reports/module2/{summary.json,category_summary.json,quality_report.csv,grid_detection_report.csv}`
+  - `outputs/debug/module2/{comparisons/category_*_comparison.png,grid_detection/,grid_masks/,suppression/}`
+- **Measured Module 2 Results (`dataset/processed/`, n = 257):**
+  - `horizontal_lines=10`, `vertical_lines=8` on `257/257` crops; `grid_confidence`: mean `0.9998` (`0.9917–1.0000`).
+  - `grid_coverage`: mean `5.79%` (`5.23%–6.84%`); `percent_image_modified`: mean `5.50%` (`5.12%–6.51%`); `grid_line_residual_intensity`: mean `0.1388` (`0.0782–0.1963`).
+  - `edge_preservation_score=1.0000`, `gradient_magnitude_retention=1.0000`, `laplacian_variance_retention=1.0000`, `local_contrast_retention` mean `0.9147` (`0.8452–0.9624`), `non_grid_ssim` mean `0.9995` (`0.9991–0.9998`).
+  - `dimensions_retained=True`, `calibration_preserved=True`, `no_corruption=True` across `257/257` crops.
+- **Tests (`195` pytest total / `180` unittest-discoverable):**
+  - Module 0 + 1 (`116` tests): `test_crosshair_detector.py` (24), `test_dataset_manager.py` (40), `test_module1_acquisition.py` (7), `test_module1_geometry_calibration.py` (20), `test_module1_quality.py` (22), `test_module1_pipeline_cli.py` (3).
+  - Module 2 (`79` tests): `test_module2_config.py` (15), `test_module2_illumination.py` (15), `test_module2_denoising.py` (16), `test_module2_contrast.py` (18), `test_module2_grid_detection.py` (3), `test_module2_grid_suppression.py` (6), `test_module2_quality.py` (3), `test_module2_pipeline.py` (3).
 
 ---
 
 ## 6. Quick Verification & Next-Module Entry Commands
 
 ```powershell
-# Verify test suites (both runners should report 116 passing)
+# Verify test suites
 py -m pytest -q
 py -m unittest discover -s tests -q
 
 # Re-verify Module 0 integrity (read-only on Raw Images/)
 py -m src.dataset_manager validate
 
-# Run Module 1 (full or single stage)
+# Run Module 1 or Module 2
 py -m src.main
-py -m src.main --module calibration --dry-run --limit 5
+py -m src.enhancement --resume --workers 4
 ```
 
-### Readiness for Module 2+
-- All `257` rectified crops in `dataset/processed/` have paired per-image scale (`pixels_per_inch`, `microns_per_pixel`), homography metadata (`calibration.json`), quality metrics (`preprocessing_manifest.csv`), and Module 0 leakage-aware split assignments (`dataset/splits/*.csv`).
-- Before designing Module 2 particle segmentation / classification, account for:
-  1. Grid lines (`1 in` / `25.4 mm` grid rulings) still present on the rectified background.
-  2. Coarse `~68.8 µm/px` spatial sampling relative to the finest sieves (`53 µm`, `75 µm`, `106 µm`).
-  3. Split independence limitation (`capture_session_id=None`) when evaluating generalization.
+### Readiness for Module 3+
+- All `257` enhanced outputs (`dataset/enhanced/<category>/<filename>`) and pre-suppression minimal-enhanced copies (`dataset/enhanced/intermediate/minimal_enhanced/`) have paired per-image scale (`pixels_per_inch`, `microns_per_pixel`), grid masks (`dataset/enhanced/grid_masks/`), quality metrics (`enhancement_manifest.csv`, `quality_report.csv`), and Module 0 splits (`dataset/splits/*.csv`).
+- Before designing Module 3 segmentation / feature extraction / classification, account for:
+  1. Coarse `~68.83 µm/px` spatial sampling relative to the finest sieves (`53 µm`, `75 µm`, `106 µm`) — enhancement did not and cannot add sub-pixel resolution `< 1 px`.
+  2. Split independence limitation (`capture_session_id=None`) when evaluating generalization.
+  3. Residual faint dotted grid-intersection stubs (`residual ~0.139`) outside protected particles; `grid_mask` is saved per image for downstream masking if desired.
