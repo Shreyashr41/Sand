@@ -1,0 +1,26 @@
+{
+  "Raw Images": {
+    "file_count": 259,
+    "tree_digest": "936501147b7f3efaa5ca465dd32f1f70650e3663fb9c80436ae5c9765649320e"
+  },
+  "Mix": {
+    "file_count": 21,
+    "tree_digest": "e9653efd374eb7fb150ba56203998e7b7aab9341974a552b3ea153619ba8b818"
+  },
+  "All photos sand": {
+    "file_count": 382,
+    "tree_digest": "3be41ca8c0fd2b4cc4404a17ce37a052001611223ea1b548ec1c2161eb733a33"
+  },
+  "dataset/processed": {
+    "file_count": 257,
+    "tree_digest": "c41a44b5e27744f8d5c47fca1c20ac3cf25f4a11d73c01a2b77496b16e070b70"
+  },
+  "dataset/enhanced": {
+    "file_count": 2571,
+    "tree_digest": "5cd85ca2ffc5cf3541448be60c5d3570528e1c4db029db8981f3e7a8b24b7103"
+  },
+  "dataset/segmented": {
+    "file_count": 1809,
+    "tree_digest": "ec59e3fb2773b14df483399d84d938974b438d9b23b864b1ac1993ec905ff665"
+  }
+}

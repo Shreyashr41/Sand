@@ -1,0 +1,96 @@
+{
+  "audit_timestamp": "2026-12-13T12:14+05:30",
+  "test_files": [
+    "test_batch_processor.py",
+    "test_crosshair_detector.py",
+    "test_dataset_manager.py",
+    "test_geometry.py",
+    "test_module1_acquisition.py",
+    "test_module1_geometry_calibration.py",
+    "test_module1_pipeline_cli.py",
+    "test_module1_quality.py",
+    "test_module2_config.py",
+    "test_module2_contrast.py",
+    "test_module2_denoising.py",
+    "test_module2_grid_detection.py",
+    "test_module2_grid_suppression.py",
+    "test_module2_illumination.py",
+    "test_module2_pipeline.py",
+    "test_module2_quality.py",
+    "test_module3_adaptive.py",
+    "test_module3_color_analysis.py",
+    "test_module3_config.py",
+    "test_module3_mask_refinement.py",
+    "test_module3_morphology.py",
+    "test_module3_pipeline.py",
+    "test_module3_quality.py",
+    "test_module3_thresholding.py",
+    "test_viewer.py"
+  ],
+  "test_file_count": 25,
+  "imports": {
+    "src.dataset_manager": "ok",
+    "src.main": "ok",
+    "src.enhancement": "ok",
+    "src.segmentation": "ok",
+    "src.viewer": "ok"
+  },
+  "cli_help": {
+    "src.dataset_manager": {
+      "returncode": 0,
+      "stdout_chars": 674,
+      "ok": true
+    },
+    "src.main": {
+      "returncode": 0,
+      "stdout_chars": 1087,
+      "ok": true
+    },
+    "src.enhancement": {
+      "returncode": 0,
+      "stdout_chars": 1477,
+      "ok": true
+    },
+    "src.segmentation": {
+      "returncode": 0,
+      "stdout_chars": 1813,
+      "ok": true
+    },
+    "src.viewer": {
+      "returncode": 0,
+      "stdout_chars": 272,
+      "ok": true
+    }
+  },
+  "pytest": {
+    "command": "py -m pytest -q",
+    "returncode": 0,
+    "total": 260,
+    "passed": 260,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "warnings": 1,
+    "warning_details": [
+      "tests/test_module1_acquisition.py::ExifExtractionTests::test_extracts_exif_and_never_uses_gps_altitude_for_camera_height - PIL TiffImagePlugin UserWarning tag 6 had too many entries: 2, expected 1"
+    ],
+    "execution_time_seconds": 79.454,
+    "summary_line": "260 passed, 1 warning in 76.51s (0:01:16)"
+  },
+  "unittest": {
+    "command": "py -m unittest discover -s tests -q",
+    "returncode": 0,
+    "total": 245,
+    "passed": 245,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "warnings": 2,
+    "warning_details": [
+      "PIL TiffImagePlugin UserWarning tag 6 had too many entries",
+      "tempfile ResourceWarning HTTPError 404 (unclosed urllib HTTPError in test_viewer.py negative 404 check)"
+    ],
+    "execution_time_seconds": 76.048,
+    "note": "15 parameterized/pytest-only tests in test_module2_*.py / test_module3_*.py are discovered by pytest (260) but not unittest (245)."
+  }
+}

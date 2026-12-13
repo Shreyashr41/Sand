@@ -1,0 +1,1242 @@
+{
+  "module2": {
+    "m2_manifest_rows": 257,
+    "proc_file_count": 257,
+    "enh_file_count": 257,
+    "exact_1to1_match": true,
+    "decode_failures": 0,
+    "dim_mismatches": 0,
+    "mask_dim_mismatches": 0,
+    "id_mismatches": 0,
+    "calib_mismatches": 0,
+    "grid_line_anomalies_not_10x8": 0,
+    "reported_all_257_edge_eq_1": true,
+    "reported_all_257_grad_eq_1": true,
+    "reported_all_257_lap_eq_1": true,
+    "real_orig_vs_final_vs_pipeline_sample_means": {
+      "53 M": {
+        "real_edge": 0.9844,
+        "real_grad": 1.4391,
+        "real_contrast": 1.4027,
+        "real_lap": 2.0,
+        "real_ssim": 0.9437,
+        "pipe_edge": 0.9999,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0008
+      },
+      "75 M": {
+        "real_edge": 0.9849,
+        "real_grad": 1.5182,
+        "real_contrast": 1.5108,
+        "real_lap": 2.0,
+        "real_ssim": 0.927,
+        "pipe_edge": 0.9999,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0012
+      },
+      "106 M": {
+        "real_edge": 0.9851,
+        "real_grad": 1.4947,
+        "real_contrast": 1.4875,
+        "real_lap": 2.0,
+        "real_ssim": 0.9256,
+        "pipe_edge": 0.9999,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0011
+      },
+      "150 M": {
+        "real_edge": 0.9831,
+        "real_grad": 1.4345,
+        "real_contrast": 1.4357,
+        "real_lap": 1.9639,
+        "real_ssim": 0.9418,
+        "pipe_edge": 0.9999,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0014
+      },
+      "212 M": {
+        "real_edge": 0.9817,
+        "real_grad": 1.3278,
+        "real_contrast": 1.2444,
+        "real_lap": 1.6669,
+        "real_ssim": 0.9645,
+        "pipe_edge": 0.9998,
+        "pipe_grad": 1.0001,
+        "pipe_lap": 1.0036
+      },
+      "425 M": {
+        "real_edge": 0.9855,
+        "real_grad": 1.3284,
+        "real_contrast": 1.2327,
+        "real_lap": 1.6949,
+        "real_ssim": 0.9679,
+        "pipe_edge": 0.9999,
+        "pipe_grad": 1.0001,
+        "pipe_lap": 1.003
+      },
+      "600 M": {
+        "real_edge": 0.9814,
+        "real_grad": 1.2314,
+        "real_contrast": 1.141,
+        "real_lap": 1.3068,
+        "real_ssim": 0.975,
+        "pipe_edge": 0.9998,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0034
+      },
+      "850 M": {
+        "real_edge": 0.9811,
+        "real_grad": 1.1758,
+        "real_contrast": 1.145,
+        "real_lap": 1.241,
+        "real_ssim": 0.9768,
+        "pipe_edge": 0.9998,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0035
+      },
+      "1700 M": {
+        "real_edge": 0.9779,
+        "real_grad": 1.2606,
+        "real_contrast": 1.1631,
+        "real_lap": 1.2861,
+        "real_ssim": 0.9683,
+        "pipe_edge": 0.9998,
+        "pipe_grad": 1.0,
+        "pipe_lap": 1.0041
+      }
+    }
+  },
+  "module3": {
+    "m3_manifest_rows": 257,
+    "exact_1to1_match_vs_m2": true,
+    "missing_deliverable_paths": 0,
+    "decode_failures": 0,
+    "dim_mismatches": 0,
+    "bad_dtype_not_uint8": 0,
+    "bad_pixel_values_not_0_255": 0,
+    "id_cat_mismatches": 0,
+    "grid_assoc_mismatches": 0,
+    "visual_sheets_generated": [
+      "audit_106_M.png",
+      "audit_150_M.png",
+      "audit_1700_M.png",
+      "audit_212_M.png",
+      "audit_425_M.png",
+      "audit_53_M.png",
+      "audit_600_M.png",
+      "audit_75_M.png",
+      "audit_850_M.png",
+      "audit_zoom_1to1_samples.png"
+    ],
+    "bias_sample_aggregate": {
+      "otsu": {
+        "fg_pct": 8.7387,
+        "bg_contam": 0.0263,
+        "edge_align": 0.9436,
+        "noise_est": 0.0732,
+        "s_fg": 1.0,
+        "s_bg": 0.6707,
+        "s_noise": 0.9552,
+        "s_cons": 0.7627,
+        "score": 0.8613
+      },
+      "adaptive_gaussian": {
+        "fg_pct": 10.3925,
+        "bg_contam": 0.0161,
+        "edge_align": 0.9364,
+        "noise_est": 0.208,
+        "s_fg": 1.0,
+        "s_bg": 0.7984,
+        "s_noise": 0.8554,
+        "s_cons": 0.7915,
+        "score": 0.8807
+      },
+      "color": {
+        "fg_pct": 11.8067,
+        "bg_contam": 0.0091,
+        "edge_align": 0.9296,
+        "noise_est": 0.2825,
+        "s_fg": 1.0,
+        "s_bg": 0.8862,
+        "s_noise": 0.8135,
+        "s_cons": 0.7933,
+        "score": 0.8949
+      },
+      "illumination_aware": {
+        "fg_pct": 10.0723,
+        "bg_contam": 0.0166,
+        "edge_align": 0.9378,
+        "noise_est": 0.1498,
+        "s_fg": 1.0,
+        "s_bg": 0.7922,
+        "s_noise": 0.898,
+        "s_cons": 0.8375,
+        "score": 0.8928
+      }
+    },
+    "bias_records": [
+      {
+        "category": "53 M",
+        "filename": "IMG20261028144902.jpg",
+        "selected_in_manifest": "color",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 11.298,
+            "cc_count": 15924,
+            "bg_contam": 0.0401,
+            "edge_align": 0.874,
+            "noise_est": 0.0757,
+            "s_fg": 1.0,
+            "s_bg": 0.4984,
+            "s_edge": 0.874,
+            "s_noise": 0.9735,
+            "s_cons": 0.8328,
+            "score": 0.814
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 12.568,
+            "cc_count": 16371,
+            "bg_contam": 0.0272,
+            "edge_align": 0.8674,
+            "noise_est": 0.0883,
+            "s_fg": 1.0,
+            "s_bg": 0.6599,
+            "s_edge": 0.8674,
+            "s_noise": 0.9691,
+            "s_cons": 0.8797,
+            "score": 0.8591
+          },
+          "color": {
+            "fg_pct": 14.71,
+            "cc_count": 17513,
+            "bg_contam": 0.0168,
+            "edge_align": 0.8464,
+            "noise_est": 0.1786,
+            "s_fg": 1.0,
+            "s_bg": 0.7898,
+            "s_edge": 0.8464,
+            "s_noise": 0.9375,
+            "s_cons": 0.827,
+            "score": 0.8737
+          },
+          "illumination_aware": {
+            "fg_pct": 12.631,
+            "cc_count": 15893,
+            "bg_contam": 0.0285,
+            "edge_align": 0.8683,
+            "noise_est": 0.0836,
+            "s_fg": 1.0,
+            "s_bg": 0.6437,
+            "s_edge": 0.8683,
+            "s_noise": 0.9707,
+            "s_cons": 0.8876,
+            "score": 0.8568
+          }
+        }
+      },
+      {
+        "category": "53 M",
+        "filename": "IMG20261028144920.jpg",
+        "selected_in_manifest": "adaptive_gaussian",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 12.598,
+            "cc_count": 19385,
+            "bg_contam": 0.019,
+            "edge_align": 0.8118,
+            "noise_est": 0.0911,
+            "s_fg": 1.0,
+            "s_bg": 0.7621,
+            "s_edge": 0.8118,
+            "s_noise": 0.9681,
+            "s_cons": 0.882,
+            "score": 0.871
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 13.74,
+            "cc_count": 19753,
+            "bg_contam": 0.0064,
+            "edge_align": 0.8222,
+            "noise_est": 0.1193,
+            "s_fg": 1.0,
+            "s_bg": 0.9195,
+            "s_edge": 0.8222,
+            "s_noise": 0.9582,
+            "s_cons": 0.8848,
+            "score": 0.9119
+          },
+          "color": {
+            "fg_pct": 15.709,
+            "cc_count": 26190,
+            "bg_contam": 0.0014,
+            "edge_align": 0.7956,
+            "noise_est": 0.3207,
+            "s_fg": 1.0,
+            "s_bg": 0.9829,
+            "s_edge": 0.7956,
+            "s_noise": 0.8877,
+            "s_cons": 0.8277,
+            "score": 0.9019
+          },
+          "illumination_aware": {
+            "fg_pct": 12.667,
+            "cc_count": 19479,
+            "bg_contam": 0.0175,
+            "edge_align": 0.8135,
+            "noise_est": 0.096,
+            "s_fg": 1.0,
+            "s_bg": 0.7811,
+            "s_edge": 0.8135,
+            "s_noise": 0.9664,
+            "s_cons": 0.8881,
+            "score": 0.8768
+          }
+        }
+      },
+      {
+        "category": "75 M",
+        "filename": "IMG20261028145553.jpg",
+        "selected_in_manifest": "color",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 14.438,
+            "cc_count": 16969,
+            "bg_contam": 0.0442,
+            "edge_align": 0.829,
+            "noise_est": 0.0636,
+            "s_fg": 1.0,
+            "s_bg": 0.4479,
+            "s_edge": 0.829,
+            "s_noise": 0.9777,
+            "s_cons": 0.8192,
+            "score": 0.7888
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 15.742,
+            "cc_count": 17007,
+            "bg_contam": 0.0318,
+            "edge_align": 0.8203,
+            "noise_est": 0.0613,
+            "s_fg": 1.0,
+            "s_bg": 0.6026,
+            "s_edge": 0.8203,
+            "s_noise": 0.9785,
+            "s_cons": 0.8581,
+            "score": 0.8312
+          },
+          "color": {
+            "fg_pct": 18.896,
+            "cc_count": 21694,
+            "bg_contam": 0.0187,
+            "edge_align": 0.7939,
+            "noise_est": 0.1806,
+            "s_fg": 1.0,
+            "s_bg": 0.7665,
+            "s_edge": 0.7939,
+            "s_noise": 0.9368,
+            "s_cons": 0.812,
+            "score": 0.8524
+          },
+          "illumination_aware": {
+            "fg_pct": 15.874,
+            "cc_count": 16546,
+            "bg_contam": 0.0328,
+            "edge_align": 0.8227,
+            "noise_est": 0.0573,
+            "s_fg": 1.0,
+            "s_bg": 0.5895,
+            "s_edge": 0.8227,
+            "s_noise": 0.9799,
+            "s_cons": 0.8676,
+            "score": 0.8302
+          }
+        }
+      },
+      {
+        "category": "75 M",
+        "filename": "IMG20261028145636.jpg",
+        "selected_in_manifest": "color",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 13.102,
+            "cc_count": 15120,
+            "bg_contam": 0.0402,
+            "edge_align": 0.8695,
+            "noise_est": 0.0785,
+            "s_fg": 1.0,
+            "s_bg": 0.4979,
+            "s_edge": 0.8695,
+            "s_noise": 0.9725,
+            "s_cons": 0.8031,
+            "score": 0.8082
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 14.001,
+            "cc_count": 15701,
+            "bg_contam": 0.0312,
+            "edge_align": 0.8495,
+            "noise_est": 0.082,
+            "s_fg": 1.0,
+            "s_bg": 0.6097,
+            "s_edge": 0.8495,
+            "s_noise": 0.9713,
+            "s_cons": 0.8399,
+            "score": 0.8365
+          },
+          "color": {
+            "fg_pct": 17.377,
+            "cc_count": 16430,
+            "bg_contam": 0.0169,
+            "edge_align": 0.8401,
+            "noise_est": 0.1548,
+            "s_fg": 1.0,
+            "s_bg": 0.7894,
+            "s_edge": 0.8401,
+            "s_noise": 0.9458,
+            "s_cons": 0.7915,
+            "score": 0.8679
+          },
+          "illumination_aware": {
+            "fg_pct": 14.178,
+            "cc_count": 15091,
+            "bg_contam": 0.0316,
+            "edge_align": 0.8447,
+            "noise_est": 0.0748,
+            "s_fg": 1.0,
+            "s_bg": 0.6048,
+            "s_edge": 0.8447,
+            "s_noise": 0.9738,
+            "s_cons": 0.8493,
+            "score": 0.8358
+          }
+        }
+      },
+      {
+        "category": "106 M",
+        "filename": "IMG20261028150726.jpg",
+        "selected_in_manifest": "color",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 12.777,
+            "cc_count": 18218,
+            "bg_contam": 0.0404,
+            "edge_align": 0.8508,
+            "noise_est": 0.0687,
+            "s_fg": 1.0,
+            "s_bg": 0.4949,
+            "s_edge": 0.8508,
+            "s_noise": 0.9759,
+            "s_cons": 0.8576,
+            "score": 0.8114
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 13.368,
+            "cc_count": 18663,
+            "bg_contam": 0.0339,
+            "edge_align": 0.8437,
+            "noise_est": 0.0733,
+            "s_fg": 1.0,
+            "s_bg": 0.5768,
+            "s_edge": 0.8437,
+            "s_noise": 0.9743,
+            "s_cons": 0.8735,
+            "score": 0.8323
+          },
+          "color": {
+            "fg_pct": 16.034,
+            "cc_count": 19179,
+            "bg_contam": 0.0207,
+            "edge_align": 0.8245,
+            "noise_est": 0.1469,
+            "s_fg": 1.0,
+            "s_bg": 0.7417,
+            "s_edge": 0.8245,
+            "s_noise": 0.9486,
+            "s_cons": 0.8276,
+            "score": 0.858
+          },
+          "illumination_aware": {
+            "fg_pct": 13.723,
+            "cc_count": 18016,
+            "bg_contam": 0.0337,
+            "edge_align": 0.8389,
+            "noise_est": 0.0654,
+            "s_fg": 1.0,
+            "s_bg": 0.5794,
+            "s_edge": 0.8389,
+            "s_noise": 0.9771,
+            "s_cons": 0.8908,
+            "score": 0.8348
+          }
+        }
+      },
+      {
+        "category": "106 M",
+        "filename": "IMG20261028150742.jpg",
+        "selected_in_manifest": "adaptive_gaussian",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 11.013,
+            "cc_count": 15902,
+            "bg_contam": 0.0375,
+            "edge_align": 0.9011,
+            "noise_est": 0.0799,
+            "s_fg": 1.0,
+            "s_bg": 0.531,
+            "s_edge": 0.9011,
+            "s_noise": 0.972,
+            "s_cons": 0.742,
+            "score": 0.8151
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 12.91,
+            "cc_count": 17148,
+            "bg_contam": 0.0174,
+            "edge_align": 0.8409,
+            "noise_est": 0.0898,
+            "s_fg": 1.0,
+            "s_bg": 0.7828,
+            "s_edge": 0.8409,
+            "s_noise": 0.9686,
+            "s_cons": 0.7586,
+            "score": 0.865
+          },
+          "color": {
+            "fg_pct": 15.326,
+            "cc_count": 16882,
+            "bg_contam": 0.0167,
+            "edge_align": 0.8418,
+            "noise_est": 0.1588,
+            "s_fg": 1.0,
+            "s_bg": 0.7912,
+            "s_edge": 0.8418,
+            "s_noise": 0.9444,
+            "s_cons": 0.7384,
+            "score": 0.8607
+          },
+          "illumination_aware": {
+            "fg_pct": 11.46,
+            "cc_count": 16741,
+            "bg_contam": 0.0303,
+            "edge_align": 0.8481,
+            "noise_est": 0.0857,
+            "s_fg": 1.0,
+            "s_bg": 0.6211,
+            "s_edge": 0.8481,
+            "s_noise": 0.97,
+            "s_cons": 0.7792,
+            "score": 0.8297
+          }
+        }
+      },
+      {
+        "category": "150 M",
+        "filename": "IMG20261028153400.jpg",
+        "selected_in_manifest": "color",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 13.15,
+            "cc_count": 8075,
+            "bg_contam": 0.0352,
+            "edge_align": 0.9194,
+            "noise_est": 0.0768,
+            "s_fg": 1.0,
+            "s_bg": 0.5606,
+            "s_edge": 0.9194,
+            "s_noise": 0.9424,
+            "s_cons": 0.8161,
+            "score": 0.8338
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 15.095,
+            "cc_count": 8145,
+            "bg_contam": 0.0205,
+            "edge_align": 0.9023,
+            "noise_est": 0.1251,
+            "s_fg": 1.0,
+            "s_bg": 0.7437,
+            "s_edge": 0.9023,
+            "s_noise": 0.9062,
+            "s_cons": 0.8426,
+            "score": 0.8738
+          },
+          "color": {
+            "fg_pct": 16.902,
+            "cc_count": 9812,
+            "bg_contam": 0.0129,
+            "edge_align": 0.9006,
+            "noise_est": 0.2525,
+            "s_fg": 1.0,
+            "s_bg": 0.8383,
+            "s_edge": 0.9006,
+            "s_noise": 0.8106,
+            "s_cons": 0.83,
+            "score": 0.8808
+          },
+          "illumination_aware": {
+            "fg_pct": 14.815,
+            "cc_count": 7524,
+            "bg_contam": 0.0229,
+            "edge_align": 0.9228,
+            "noise_est": 0.0973,
+            "s_fg": 1.0,
+            "s_bg": 0.7133,
+            "s_edge": 0.9228,
+            "s_noise": 0.927,
+            "s_cons": 0.8707,
+            "score": 0.8787
+          }
+        }
+      },
+      {
+        "category": "150 M",
+        "filename": "IMG20261028153502.jpg",
+        "selected_in_manifest": "otsu",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 12.448,
+            "cc_count": 7551,
+            "bg_contam": 0.0353,
+            "edge_align": 0.9298,
+            "noise_est": 0.076,
+            "s_fg": 1.0,
+            "s_bg": 0.5584,
+            "s_edge": 0.9298,
+            "s_noise": 0.943,
+            "s_cons": 0.8041,
+            "score": 0.8341
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 13.77,
+            "cc_count": 7664,
+            "bg_contam": 0.0253,
+            "edge_align": 0.9089,
+            "noise_est": 0.123,
+            "s_fg": 1.0,
+            "s_bg": 0.6835,
+            "s_edge": 0.9089,
+            "s_noise": 0.9077,
+            "s_cons": 0.8526,
+            "score": 0.8622
+          },
+          "color": {
+            "fg_pct": 16.777,
+            "cc_count": 10039,
+            "bg_contam": 0.0116,
+            "edge_align": 0.89,
+            "noise_est": 0.3024,
+            "s_fg": 1.0,
+            "s_bg": 0.8545,
+            "s_edge": 0.89,
+            "s_noise": 0.7732,
+            "s_cons": 0.8053,
+            "score": 0.8729
+          },
+          "illumination_aware": {
+            "fg_pct": 14.394,
+            "cc_count": 6979,
+            "bg_contam": 0.0214,
+            "edge_align": 0.9213,
+            "noise_est": 0.1082,
+            "s_fg": 1.0,
+            "s_bg": 0.7324,
+            "s_edge": 0.9213,
+            "s_noise": 0.9189,
+            "s_cons": 0.8655,
+            "score": 0.8811
+          }
+        }
+      },
+      {
+        "category": "212 M",
+        "filename": "IMG20261028153915.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.821,
+            "cc_count": 4621,
+            "bg_contam": 0.0197,
+            "edge_align": 1.0,
+            "noise_est": 0.0552,
+            "s_fg": 1.0,
+            "s_bg": 0.7544,
+            "s_edge": 1.0,
+            "s_noise": 0.9586,
+            "s_cons": 0.7407,
+            "score": 0.8935
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 7.867,
+            "cc_count": 5824,
+            "bg_contam": 0.0081,
+            "edge_align": 1.0,
+            "noise_est": 0.2242,
+            "s_fg": 1.0,
+            "s_bg": 0.8982,
+            "s_edge": 1.0,
+            "s_noise": 0.8318,
+            "s_cons": 0.8098,
+            "score": 0.9208
+          },
+          "color": {
+            "fg_pct": 8.207,
+            "cc_count": 6633,
+            "bg_contam": 0.0061,
+            "edge_align": 1.0,
+            "noise_est": 0.303,
+            "s_fg": 1.0,
+            "s_bg": 0.9239,
+            "s_edge": 1.0,
+            "s_noise": 0.7727,
+            "s_cons": 0.8137,
+            "score": 0.9189
+          },
+          "illumination_aware": {
+            "fg_pct": 7.398,
+            "cc_count": 4958,
+            "bg_contam": 0.0091,
+            "edge_align": 1.0,
+            "noise_est": 0.1468,
+            "s_fg": 1.0,
+            "s_bg": 0.8858,
+            "s_edge": 1.0,
+            "s_noise": 0.8899,
+            "s_cons": 0.8472,
+            "score": 0.932
+          }
+        }
+      },
+      {
+        "category": "212 M",
+        "filename": "IMG20261028154005.jpg",
+        "selected_in_manifest": "otsu",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.283,
+            "cc_count": 6260,
+            "bg_contam": 0.0278,
+            "edge_align": 1.0,
+            "noise_est": 0.1067,
+            "s_fg": 1.0,
+            "s_bg": 0.6523,
+            "s_edge": 1.0,
+            "s_noise": 0.92,
+            "s_cons": 0.6398,
+            "score": 0.847
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 7.763,
+            "cc_count": 8751,
+            "bg_contam": 0.0123,
+            "edge_align": 1.0,
+            "noise_est": 0.3523,
+            "s_fg": 1.0,
+            "s_bg": 0.8458,
+            "s_edge": 1.0,
+            "s_noise": 0.7358,
+            "s_cons": 0.7775,
+            "score": 0.8885
+          },
+          "color": {
+            "fg_pct": 8.94,
+            "cc_count": 7791,
+            "bg_contam": 0.0084,
+            "edge_align": 1.0,
+            "noise_est": 0.4789,
+            "s_fg": 1.0,
+            "s_bg": 0.895,
+            "s_edge": 1.0,
+            "s_noise": 0.6408,
+            "s_cons": 0.7628,
+            "score": 0.8843
+          },
+          "illumination_aware": {
+            "fg_pct": 7.984,
+            "cc_count": 6237,
+            "bg_contam": 0.012,
+            "edge_align": 1.0,
+            "noise_est": 0.3245,
+            "s_fg": 1.0,
+            "s_bg": 0.8504,
+            "s_edge": 1.0,
+            "s_noise": 0.7566,
+            "s_cons": 0.8017,
+            "score": 0.8964
+          }
+        }
+      },
+      {
+        "category": "425 M",
+        "filename": "IMG20261028154347.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 7.859,
+            "cc_count": 4321,
+            "bg_contam": 0.021,
+            "edge_align": 1.0,
+            "noise_est": 0.0562,
+            "s_fg": 1.0,
+            "s_bg": 0.7369,
+            "s_edge": 1.0,
+            "s_noise": 0.9578,
+            "s_cons": 0.7809,
+            "score": 0.895
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 9.791,
+            "cc_count": 5788,
+            "bg_contam": 0.0116,
+            "edge_align": 1.0,
+            "noise_est": 0.2319,
+            "s_fg": 1.0,
+            "s_bg": 0.8547,
+            "s_edge": 1.0,
+            "s_noise": 0.8261,
+            "s_cons": 0.8188,
+            "score": 0.9104
+          },
+          "color": {
+            "fg_pct": 10.627,
+            "cc_count": 6404,
+            "bg_contam": 0.0047,
+            "edge_align": 1.0,
+            "noise_est": 0.3223,
+            "s_fg": 1.0,
+            "s_bg": 0.9414,
+            "s_edge": 1.0,
+            "s_noise": 0.7583,
+            "s_cons": 0.8162,
+            "score": 0.9215
+          },
+          "illumination_aware": {
+            "fg_pct": 9.529,
+            "cc_count": 4580,
+            "bg_contam": 0.0088,
+            "edge_align": 1.0,
+            "noise_est": 0.1441,
+            "s_fg": 1.0,
+            "s_bg": 0.8898,
+            "s_edge": 1.0,
+            "s_noise": 0.8919,
+            "s_cons": 0.86,
+            "score": 0.9352
+          }
+        }
+      },
+      {
+        "category": "425 M",
+        "filename": "IMG20261028154418.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 7.866,
+            "cc_count": 5588,
+            "bg_contam": 0.0183,
+            "edge_align": 1.0,
+            "noise_est": 0.066,
+            "s_fg": 1.0,
+            "s_bg": 0.771,
+            "s_edge": 1.0,
+            "s_noise": 0.9505,
+            "s_cons": 0.8141,
+            "score": 0.9074
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 9.461,
+            "cc_count": 10200,
+            "bg_contam": 0.0098,
+            "edge_align": 1.0,
+            "noise_est": 0.2956,
+            "s_fg": 1.0,
+            "s_bg": 0.8775,
+            "s_edge": 1.0,
+            "s_noise": 0.7783,
+            "s_cons": 0.8223,
+            "score": 0.9095
+          },
+          "color": {
+            "fg_pct": 10.232,
+            "cc_count": 9664,
+            "bg_contam": 0.0045,
+            "edge_align": 1.0,
+            "noise_est": 0.3469,
+            "s_fg": 1.0,
+            "s_bg": 0.9443,
+            "s_edge": 1.0,
+            "s_noise": 0.7399,
+            "s_cons": 0.8186,
+            "score": 0.9198
+          },
+          "illumination_aware": {
+            "fg_pct": 9.042,
+            "cc_count": 6048,
+            "bg_contam": 0.0088,
+            "edge_align": 1.0,
+            "noise_est": 0.1604,
+            "s_fg": 1.0,
+            "s_bg": 0.8904,
+            "s_edge": 1.0,
+            "s_noise": 0.8797,
+            "s_cons": 0.8707,
+            "score": 0.9351
+          }
+        }
+      },
+      {
+        "category": "600 M",
+        "filename": "IMG20261028154745.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.203,
+            "cc_count": 2858,
+            "bg_contam": 0.0153,
+            "edge_align": 1.0,
+            "noise_est": 0.0595,
+            "s_fg": 1.0,
+            "s_bg": 0.8093,
+            "s_edge": 1.0,
+            "s_noise": 0.9554,
+            "s_cons": 0.7279,
+            "score": 0.9048
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 7.232,
+            "cc_count": 5237,
+            "bg_contam": 0.0086,
+            "edge_align": 1.0,
+            "noise_est": 0.2849,
+            "s_fg": 1.0,
+            "s_bg": 0.8926,
+            "s_edge": 1.0,
+            "s_noise": 0.7863,
+            "s_cons": 0.7362,
+            "score": 0.9015
+          },
+          "color": {
+            "fg_pct": 7.27,
+            "cc_count": 4168,
+            "bg_contam": 0.0038,
+            "edge_align": 1.0,
+            "noise_est": 0.2721,
+            "s_fg": 1.0,
+            "s_bg": 0.9531,
+            "s_edge": 1.0,
+            "s_noise": 0.7959,
+            "s_cons": 0.7905,
+            "score": 0.9262
+          },
+          "illumination_aware": {
+            "fg_pct": 6.568,
+            "cc_count": 3571,
+            "bg_contam": 0.0059,
+            "edge_align": 1.0,
+            "noise_est": 0.1719,
+            "s_fg": 1.0,
+            "s_bg": 0.9268,
+            "s_edge": 1.0,
+            "s_noise": 0.871,
+            "s_cons": 0.8204,
+            "score": 0.9354
+          }
+        }
+      },
+      {
+        "category": "600 M",
+        "filename": "IMG20261028155020.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.938,
+            "cc_count": 5180,
+            "bg_contam": 0.0152,
+            "edge_align": 1.0,
+            "noise_est": 0.0606,
+            "s_fg": 1.0,
+            "s_bg": 0.8099,
+            "s_edge": 1.0,
+            "s_noise": 0.9545,
+            "s_cons": 0.7609,
+            "score": 0.9098
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 7.368,
+            "cc_count": 11681,
+            "bg_contam": 0.0091,
+            "edge_align": 1.0,
+            "noise_est": 0.3163,
+            "s_fg": 1.0,
+            "s_bg": 0.8861,
+            "s_edge": 1.0,
+            "s_noise": 0.7628,
+            "s_cons": 0.7526,
+            "score": 0.8988
+          },
+          "color": {
+            "fg_pct": 7.939,
+            "cc_count": 8690,
+            "bg_contam": 0.0047,
+            "edge_align": 1.0,
+            "noise_est": 0.3235,
+            "s_fg": 1.0,
+            "s_bg": 0.9406,
+            "s_edge": 1.0,
+            "s_noise": 0.7574,
+            "s_cons": 0.7931,
+            "score": 0.9177
+          },
+          "illumination_aware": {
+            "fg_pct": 7.008,
+            "cc_count": 6154,
+            "bg_contam": 0.0073,
+            "edge_align": 1.0,
+            "noise_est": 0.1807,
+            "s_fg": 1.0,
+            "s_bg": 0.9094,
+            "s_edge": 1.0,
+            "s_noise": 0.8645,
+            "s_cons": 0.8303,
+            "score": 0.9316
+          }
+        }
+      },
+      {
+        "category": "850 M",
+        "filename": "IMG20261028155134.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.565,
+            "cc_count": 5365,
+            "bg_contam": 0.0158,
+            "edge_align": 1.0,
+            "noise_est": 0.0567,
+            "s_fg": 1.0,
+            "s_bg": 0.8024,
+            "s_edge": 1.0,
+            "s_noise": 0.9575,
+            "s_cons": 0.7734,
+            "score": 0.9102
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 7.173,
+            "cc_count": 11422,
+            "bg_contam": 0.0085,
+            "edge_align": 1.0,
+            "noise_est": 0.3005,
+            "s_fg": 1.0,
+            "s_bg": 0.8942,
+            "s_edge": 1.0,
+            "s_noise": 0.7746,
+            "s_cons": 0.7715,
+            "score": 0.9055
+          },
+          "color": {
+            "fg_pct": 7.302,
+            "cc_count": 8439,
+            "bg_contam": 0.005,
+            "edge_align": 1.0,
+            "noise_est": 0.303,
+            "s_fg": 1.0,
+            "s_bg": 0.9381,
+            "s_edge": 1.0,
+            "s_noise": 0.7728,
+            "s_cons": 0.8183,
+            "score": 0.9232
+          },
+          "illumination_aware": {
+            "fg_pct": 6.701,
+            "cc_count": 6299,
+            "bg_contam": 0.0074,
+            "edge_align": 1.0,
+            "noise_est": 0.1713,
+            "s_fg": 1.0,
+            "s_bg": 0.9081,
+            "s_edge": 1.0,
+            "s_noise": 0.8715,
+            "s_cons": 0.8497,
+            "score": 0.9352
+          }
+        }
+      },
+      {
+        "category": "850 M",
+        "filename": "IMG20261028155536.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 5.695,
+            "cc_count": 6314,
+            "bg_contam": 0.0159,
+            "edge_align": 1.0,
+            "noise_est": 0.1101,
+            "s_fg": 1.0,
+            "s_bg": 0.8008,
+            "s_edge": 1.0,
+            "s_noise": 0.9174,
+            "s_cons": 0.716,
+            "score": 0.8952
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 8.043,
+            "cc_count": 25557,
+            "bg_contam": 0.0061,
+            "edge_align": 1.0,
+            "noise_est": 0.4179,
+            "s_fg": 1.0,
+            "s_bg": 0.9238,
+            "s_edge": 1.0,
+            "s_noise": 0.6866,
+            "s_cons": 0.7359,
+            "score": 0.8943
+          },
+          "color": {
+            "fg_pct": 8.655,
+            "cc_count": 26841,
+            "bg_contam": 0.0015,
+            "edge_align": 1.0,
+            "noise_est": 0.512,
+            "s_fg": 1.0,
+            "s_bg": 0.9813,
+            "s_edge": 1.0,
+            "s_noise": 0.616,
+            "s_cons": 0.7434,
+            "score": 0.8992
+          },
+          "illumination_aware": {
+            "fg_pct": 6.95,
+            "cc_count": 10719,
+            "bg_contam": 0.0074,
+            "edge_align": 1.0,
+            "noise_est": 0.3616,
+            "s_fg": 1.0,
+            "s_bg": 0.9081,
+            "s_edge": 1.0,
+            "s_noise": 0.7288,
+            "s_cons": 0.7966,
+            "score": 0.9058
+          }
+        }
+      },
+      {
+        "category": "1700 M",
+        "filename": "IMG20261028155902.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 3.673,
+            "cc_count": 3494,
+            "bg_contam": 0.0165,
+            "edge_align": 1.0,
+            "noise_est": 0.0607,
+            "s_fg": 1.0,
+            "s_bg": 0.7943,
+            "s_edge": 1.0,
+            "s_noise": 0.9545,
+            "s_cons": 0.5883,
+            "score": 0.88
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 5.74,
+            "cc_count": 6485,
+            "bg_contam": 0.0117,
+            "edge_align": 1.0,
+            "noise_est": 0.2757,
+            "s_fg": 1.0,
+            "s_bg": 0.8542,
+            "s_edge": 1.0,
+            "s_noise": 0.7932,
+            "s_cons": 0.6357,
+            "score": 0.8779
+          },
+          "color": {
+            "fg_pct": 6.217,
+            "cc_count": 5094,
+            "bg_contam": 0.0044,
+            "edge_align": 1.0,
+            "noise_est": 0.2839,
+            "s_fg": 1.0,
+            "s_bg": 0.9444,
+            "s_edge": 1.0,
+            "s_noise": 0.7871,
+            "s_cons": 0.7245,
+            "score": 0.9128
+          },
+          "illumination_aware": {
+            "fg_pct": 5.486,
+            "cc_count": 4678,
+            "bg_contam": 0.0066,
+            "edge_align": 1.0,
+            "noise_est": 0.1917,
+            "s_fg": 1.0,
+            "s_bg": 0.9175,
+            "s_edge": 1.0,
+            "s_noise": 0.8562,
+            "s_cons": 0.7452,
+            "score": 0.9196
+          }
+        }
+      },
+      {
+        "category": "1700 M",
+        "filename": "IMG20261028155956.jpg",
+        "selected_in_manifest": "illumination_aware",
+        "candidates": {
+          "otsu": {
+            "fg_pct": 3.569,
+            "cc_count": 4463,
+            "bg_contam": 0.0168,
+            "edge_align": 1.0,
+            "noise_est": 0.0762,
+            "s_fg": 1.0,
+            "s_bg": 0.7903,
+            "s_edge": 1.0,
+            "s_noise": 0.9429,
+            "s_cons": 0.6303,
+            "score": 0.8836
+          },
+          "adaptive_gaussian": {
+            "fg_pct": 5.433,
+            "cc_count": 11332,
+            "bg_contam": 0.0108,
+            "edge_align": 1.0,
+            "noise_est": 0.2824,
+            "s_fg": 1.0,
+            "s_bg": 0.8647,
+            "s_edge": 1.0,
+            "s_noise": 0.7882,
+            "s_cons": 0.5978,
+            "score": 0.8741
+          },
+          "color": {
+            "fg_pct": 5.4,
+            "cc_count": 7429,
+            "bg_contam": 0.0052,
+            "edge_align": 1.0,
+            "noise_est": 0.2444,
+            "s_fg": 1.0,
+            "s_bg": 0.9349,
+            "s_edge": 1.0,
+            "s_noise": 0.8167,
+            "s_cons": 0.7384,
+            "score": 0.917
+          },
+          "illumination_aware": {
+            "fg_pct": 4.894,
+            "cc_count": 6334,
+            "bg_contam": 0.0073,
+            "edge_align": 1.0,
+            "noise_est": 0.1745,
+            "s_fg": 1.0,
+            "s_bg": 0.9085,
+            "s_edge": 1.0,
+            "s_noise": 0.8692,
+            "s_cons": 0.754,
+            "score": 0.9206
+          }
+        }
+      }
+    ]
+  }
+}

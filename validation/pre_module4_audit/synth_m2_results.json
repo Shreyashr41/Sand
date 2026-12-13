@@ -1,0 +1,71 @@
+{
+  "grid_lines_detected": {
+    "h": 10,
+    "v": 8,
+    "conf": 1.0
+  },
+  "grid_attenuation_pct": 82.8,
+  "grid_deficit_before": 81.43,
+  "grid_deficit_after": 14.01,
+  "pipeline_metrics_contrast_vs_suppressed": {
+    "edge_preservation_score": 1.0,
+    "gradient_magnitude_retention": 1.0,
+    "local_contrast_retention": 0.49908,
+    "laplacian_variance_retention": 1.0,
+    "non_grid_ssim": 1.0
+  },
+  "real_metrics_original_vs_suppressed": {
+    "edge_preservation_score": 0.95958,
+    "gradient_magnitude_retention": 0.75713,
+    "local_contrast_retention": 0.46478,
+    "laplacian_variance_retention": 0.55363,
+    "non_grid_ssim": 0.95079
+  },
+  "small_grain_contrast_orig_vs_final": {
+    "orig_mean_drop": 94.19,
+    "final_mean_drop": 101.93,
+    "ratio": 1.0822
+  },
+  "particle_groups": [
+    {
+      "name": "medium_away_from_grid",
+      "pixel_count": 1357,
+      "contrast_retained_ratio": 1.0,
+      "on_grid_pixel_count": 0,
+      "on_grid_contrast_retained_ratio": null,
+      "on_grid_erased_pct": null,
+      "protection_mask_coverage": 0.8548,
+      "suppression_effective_overlap": 0.0
+    },
+    {
+      "name": "small_1_2px_away",
+      "pixel_count": 167,
+      "contrast_retained_ratio": 1.0,
+      "on_grid_pixel_count": 0,
+      "on_grid_contrast_retained_ratio": null,
+      "on_grid_erased_pct": null,
+      "protection_mask_coverage": 0.6467,
+      "suppression_effective_overlap": 0.0
+    },
+    {
+      "name": "chromatic_crossing_grid",
+      "pixel_count": 1117,
+      "contrast_retained_ratio": 0.9982,
+      "on_grid_pixel_count": 306,
+      "on_grid_contrast_retained_ratio": 0.9934,
+      "on_grid_erased_pct": 0.0,
+      "protection_mask_coverage": 1.0,
+      "suppression_effective_overlap": 0.0
+    },
+    {
+      "name": "neutral_low_chroma_crossing_grid",
+      "pixel_count": 244,
+      "contrast_retained_ratio": 0.6062,
+      "on_grid_pixel_count": 105,
+      "on_grid_contrast_retained_ratio": 0.4329,
+      "on_grid_erased_pct": 0.0,
+      "protection_mask_coverage": 0.0,
+      "suppression_effective_overlap": 0.4139
+    }
+  ]
+}

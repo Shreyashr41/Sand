@@ -1,0 +1,514 @@
+{
+  "inventory": {
+    "raw_total": 259,
+    "manifest_total": 259,
+    "raw_by_category": {
+      "53 M": 24,
+      "75 M": 34,
+      "106 M": 45,
+      "150 M": 36,
+      "212 M": 33,
+      "425 M": 11,
+      "600 M": 30,
+      "850 M": 30,
+      "1700 M": 16
+    },
+    "sum_category_counts": 259,
+    "manifest_by_category": {
+      "53 M": 24,
+      "75 M": 34,
+      "106 M": 45,
+      "150 M": 36,
+      "212 M": 33,
+      "425 M": 11,
+      "600 M": 30,
+      "850 M": 30,
+      "1700 M": 16
+    },
+    "categories_csv_rows": 9,
+    "root_stray_files": [],
+    "root_dirs": [
+      "106 M",
+      "150 M",
+      "1700 M",
+      "212 M",
+      "425 M",
+      "53 M",
+      "600 M",
+      "75 M",
+      "850 M"
+    ],
+    "nested_files": [],
+    "missing_from_manifest": [],
+    "extra_in_manifest": [],
+    "row_errors": [],
+    "categories_csv_match": true,
+    "image_ids_unique": true,
+    "image_ids_stable_recomputed": true,
+    "resolution_distribution": {
+      "3072x4096": 259
+    },
+    "channel_distribution": {
+      "3": 259
+    },
+    "camera_models": {
+      "OPPO K13 5G": 259
+    }
+  },
+  "excluded": {
+    "counts": {
+      "Mix": 21,
+      "All photos sand": 382
+    },
+    "artifact_files_scanned": 23,
+    "text_hits": [],
+    "exact_path_hits": [],
+    "output_dirs_with_excluded_folder": [],
+    "basename_collisions_context_only": 1801,
+    "sha256_overlap_with_raw_dataset": 259,
+    "sha256_overlap_examples": [
+      "All photos sand/IMG20261028144902.jpg",
+      "All photos sand/IMG20261028144904.jpg",
+      "All photos sand/IMG20261028144914.jpg",
+      "All photos sand/IMG20261028144916.jpg",
+      "All photos sand/IMG20261028144917.jpg",
+      "All photos sand/IMG20261028144919.jpg",
+      "All photos sand/IMG20261028144920.jpg",
+      "All photos sand/IMG20261028144922.jpg",
+      "All photos sand/IMG20261028144930.jpg",
+      "All photos sand/IMG20261028144935.jpg"
+    ]
+  },
+  "duplicates": {
+    "report_rows": 288,
+    "exact_pairs": 0,
+    "near_pairs": 288,
+    "unique_unordered_pairs": 288,
+    "flagged_images": 140,
+    "unflagged_images": 119,
+    "hamming_distribution": {
+      "0": 12,
+      "2": 45,
+      "4": 103,
+      "6": 72,
+      "8": 56
+    },
+    "similarity_min": 0.9688,
+    "similarity_max": 1.0,
+    "components_over_all_pairs": 42,
+    "component_size_distribution": {
+      "2": 27,
+      "3": 5,
+      "4": 3,
+      "5": 3,
+      "9": 2,
+      "12": 1,
+      "14": 1
+    },
+    "largest_component_size": 14,
+    "cross_category_pairs": 10,
+    "cross_category_pairs_crossing_splits": 0,
+    "cross_category_pair_details": [
+      {
+        "a": "IMG20261028150548.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150730.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 6,
+        "similarity": 0.9766
+      },
+      {
+        "a": "IMG20261028150548.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150731.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 4,
+        "similarity": 0.9844
+      },
+      {
+        "a": "IMG20261028150548.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150731_01.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      },
+      {
+        "a": "IMG20261028150548.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150728.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 6,
+        "similarity": 0.9766
+      },
+      {
+        "a": "IMG20261028150545.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150727.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 6,
+        "similarity": 0.9766
+      },
+      {
+        "a": "IMG20261028150545.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150726.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      },
+      {
+        "a": "IMG20261028150547.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150730.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      },
+      {
+        "a": "IMG20261028150547.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150731.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      },
+      {
+        "a": "IMG20261028150547.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150726.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      },
+      {
+        "a": "IMG20261028150547.jpg",
+        "a_category": "75 M",
+        "a_split": "train",
+        "b": "IMG20261028150728.jpg",
+        "b_category": "106 M",
+        "b_split": "train",
+        "hamming": 8,
+        "similarity": 0.9688
+      }
+    ],
+    "all_pairs": 33411,
+    "all_pair_hamming_stats": {
+      "min": 0,
+      "max": 146,
+      "mean": 102.42955912723355,
+      "median": 106,
+      "le_8": 288,
+      "le_16": 457,
+      "le_32": 861,
+      "gt_32": 32550
+    },
+    "zero_hamming_pairs": 12,
+    "zero_hamming_pair_examples": [
+      {
+        "a": "IMG20261028144945.jpg",
+        "b": "IMG20261028144942.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144945.jpg",
+        "b": "IMG20261028145023.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144945.jpg",
+        "b": "IMG20261028145052.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144945.jpg",
+        "b": "IMG20261028144949.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144942.jpg",
+        "b": "IMG20261028145023.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144942.jpg",
+        "b": "IMG20261028145052.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028144942.jpg",
+        "b": "IMG20261028144949.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028145023.jpg",
+        "b": "IMG20261028145052.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028145023.jpg",
+        "b": "IMG20261028144949.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028145052.jpg",
+        "b": "IMG20261028144949.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028145054.jpg",
+        "b": "IMG20261028145056_01.jpg",
+        "a_category": "53 M",
+        "b_category": "53 M"
+      },
+      {
+        "a": "IMG20261028150730.jpg",
+        "b": "IMG20261028150728.jpg",
+        "a_category": "106 M",
+        "b_category": "106 M"
+      }
+    ],
+    "report_integrity_errors": [],
+    "report_integrity_error_count": 0,
+    "recomputed_pairs": 288,
+    "pair_set_reproduced_exactly": true,
+    "decimal_similarity_formula_holds": true,
+    "exact_sha_groups": 0,
+    "duplicate_basenames_distinct_paths": 0
+  },
+  "splits": {
+    "counts": {
+      "train": 178,
+      "validation": 39,
+      "test": 42,
+      "excluded": 0
+    },
+    "per_category": {
+      "53 M": {
+        "train": 14,
+        "validation": 1,
+        "test": 9
+      },
+      "75 M": {
+        "train": 24,
+        "validation": 5,
+        "test": 5
+      },
+      "106 M": {
+        "train": 31,
+        "validation": 7,
+        "test": 7
+      },
+      "150 M": {
+        "train": 25,
+        "validation": 6,
+        "test": 5
+      },
+      "212 M": {
+        "train": 23,
+        "validation": 5,
+        "test": 5
+      },
+      "425 M": {
+        "train": 8,
+        "validation": 2,
+        "test": 1
+      },
+      "600 M": {
+        "train": 21,
+        "validation": 5,
+        "test": 4
+      },
+      "850 M": {
+        "train": 21,
+        "validation": 5,
+        "test": 4
+      },
+      "1700 M": {
+        "train": 11,
+        "validation": 3,
+        "test": 2
+      }
+    },
+    "partition_covers_all_images": true,
+    "manifest_split_field_consistent": true,
+    "manifest_vs_split_row_differences": [],
+    "image_ids_unique": true,
+    "reproduced_splitter": {
+      "train": 178,
+      "validation": 39,
+      "test": 42,
+      "excluded": 0,
+      "group_count": 163,
+      "session_metadata_available": false,
+      "mismatched_images": [],
+      "mismatch_count": 0
+    },
+    "duplicate_components_within_category": 43,
+    "duplicate_components_crossing_splits": 0,
+    "crossing_component_sizes": [],
+    "capture_session_id_distinct_values": 1,
+    "capture_session_id_null_or_blank": 1,
+    "capture_session_id_values": {
+      "": 259
+    },
+    "split_capture_session_values": {
+      "": 259
+    },
+    "timestamp_adjacency_observation": {
+      "le_2s": 132,
+      "le_10s": 209,
+      "le_60s": 243,
+      "cross_split_le_60s": 85,
+      "cross_split_examples": [
+        {
+          "gap_s": 3.0,
+          "category": "106 M",
+          "a": "IMG20261028150735.jpg",
+          "a_split": "train",
+          "b": "IMG20261028150738.jpg",
+          "b_split": "validation"
+        },
+        {
+          "gap_s": 4.0,
+          "category": "106 M",
+          "a": "IMG20261028150738.jpg",
+          "a_split": "validation",
+          "b": "IMG20261028150742.jpg",
+          "b_split": "train"
+        },
+        {
+          "gap_s": 0.0,
+          "category": "106 M",
+          "a": "IMG20261028152223.jpg",
+          "a_split": "train",
+          "b": "IMG20261028152223_01.jpg",
+          "b_split": "test"
+        },
+        {
+          "gap_s": 0.0,
+          "category": "106 M",
+          "a": "IMG20261028152225.jpg",
+          "a_split": "test",
+          "b": "IMG20261028152225_01.jpg",
+          "b_split": "validation"
+        },
+        {
+          "gap_s": 4.0,
+          "category": "106 M",
+          "a": "IMG20261028152225_01.jpg",
+          "a_split": "validation",
+          "b": "IMG20261028152229.jpg",
+          "b_split": "train"
+        },
+        {
+          "gap_s": 4.0,
+          "category": "106 M",
+          "a": "IMG20261028152232.jpg",
+          "a_split": "train",
+          "b": "IMG20261028152236.jpg",
+          "b_split": "test"
+        },
+        {
+          "gap_s": 1.0,
+          "category": "106 M",
+          "a": "IMG20261028152240.jpg",
+          "a_split": "test",
+          "b": "IMG20261028152241.jpg",
+          "b_split": "validation"
+        },
+        {
+          "gap_s": 0.0,
+          "category": "106 M",
+          "a": "IMG20261028152245.jpg",
+          "a_split": "validation",
+          "b": "IMG20261028152245_01.jpg",
+          "b_split": "test"
+        },
+        {
+          "gap_s": 1.0,
+          "category": "106 M",
+          "a": "IMG20261028152252.jpg",
+          "a_split": "test",
+          "b": "IMG20261028152253.jpg",
+          "b_split": "validation"
+        },
+        {
+          "gap_s": 14.0,
+          "category": "106 M",
+          "a": "IMG20261028152253.jpg",
+          "a_split": "validation",
+          "b": "IMG20261028152307.jpg",
+          "b_split": "train"
+        },
+        {
+          "gap_s": 1.0,
+          "category": "106 M",
+          "a": "IMG20261028152332.jpg",
+          "a_split": "train",
+          "b": "IMG20261028152333.jpg",
+          "b_split": "validation"
+        },
+        {
+          "gap_s": 0.0,
+          "category": "150 M",
+          "a": "IMG20261028153400.jpg",
+          "a_split": "validation",
+          "b": "IMG20261028153400_01.jpg",
+          "b_split": "test"
+        }
+      ],
+      "capture_dates": {
+        "2026-10-28": 259
+      },
+      "span_start": "2026:10:28 14:49:02",
+      "span_end": "2026:10:28 16:02:17"
+    },
+    "summary_group_count": null,
+    "summary_note": "capture_session_id metadata is unavailable (null) for all valid images, so grouping only clusters exact/near-duplicates with deterministic seed 42. This does NOT guarantee independent physical-sample/session separation across train/validation/test splits."
+  },
+  "metadata_nulls": {
+    "capture_session_id": {
+      "images_csv": 259,
+      "splits_csv": 259,
+      "preprocessing_manifest": 259
+    },
+    "camera_height": {
+      "preprocessing_manifest": 259
+    },
+    "validation_warning_counts": {
+      "missing_capture_session_id": 259
+    },
+    "calibration_records_with_session_field": 0
+  },
+  "failures": [],
+  "passed": true
+}
