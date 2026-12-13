@@ -496,3 +496,51 @@ The automated tests use synthetic fixtures/temp paths and do not require modifyi
 
 - **Used by pipelines:** `Raw Images/` only (read-only).
 - **Excluded and untouched:** `Mix/` and `All photos sand/` are completely excluded from scanning, validation, manifests, duplicate detection, splitting, preprocessing, enhancement, and segmentation outputs. No code in this repository modifies them.
+
+
+## Real-time conveyor camera inference (new live path)
+
+The repository now includes an **experimental real-time camera path** in
+`src/realtime/`. It is separate from the offline 7×9 paper-grid dataset
+pipeline:
+
+- Reads continuous frames from a USB camera or an OpenCV-compatible stream.
+- Reuses Module 2 illumination normalization, denoising, and contrast operators.
+- Deliberately skips Module 1 paper-grid marker detection, 7×9 perspective
+  cropping, Module 2 grid detection/suppression, and Module 3 grid-awareness.
+  A conveyor belt is not expected to carry the calibration paper grid.
+- Runs the existing Module 3 segmentation methods in memory and displays a
+  live mask/overlay with measured processing latency and FPS.
+- Does not write per-frame outputs into the offline dataset or overwrite any
+  Module 0–3 artifacts.
+
+### Run the live camera preview (Windows PowerShell)
+
+```powershell
+py -m pip install -r requirements.txt
+py -m src.realtime --camera 0 --width 1280 --height 720
+```
+
+Use `--camera 1` for another camera index, or pass an OpenCV-compatible stream
+URL. Press `Q` or `Esc` to stop. Choose `--display mask` or
+`--display enhanced` to inspect other stages.
+
+### Current live-path limitations — do not treat preview as validated PSD
+
+- This is an experimental **segmentation preview**, not yet a trained
+  instance-segmentation model. Touching grains may remain merged.
+- The camera's conveyor-plane physical calibration is not yet configured.
+  Therefore the live path cannot report validated microns, sieve-equivalent
+  particle sizes, or mass-based particle-size distribution.
+- The current offline 7×9 grid calibration is not automatically transferable
+  to a conveyor camera. Calibrate the installed camera at the actual working
+  distance and conveyor plane using a traceable dimensional reference.
+- Current optics must be tested for the smallest target grains. The offline
+  dataset's reported scale is insufficient to resolve 53 µm grains reliably.
+- FPS depends on camera resolution, CPU/GPU, segmentation methods, and lighting.
+  Measure end-to-end throughput on the target machine before claiming real-time
+  production performance.
+- Validate masks against manually annotated camera frames and validate physical
+  measurements against sieve-analysis reference samples before deployment.
+
+The offline Modules 0–3 batch workflow remains available and unchanged.
