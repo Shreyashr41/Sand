@@ -364,7 +364,11 @@ def load_segmentation_input(
 ) -> SegmentationInputRecord:
     """Load required Module 2 enhanced image and optional auxiliary images read-only."""
 
-    img = load_image(record.enhanced_path)
+    # Live inference can provide a frame directly in memory. Batch/offline
+    # callers continue to load their accepted Module 2 artifact from disk.
+    img = record.enhanced_image
+    if img is None:
+        img = load_image(record.enhanced_path)
     if img is None or img.size == 0 or img.ndim != 3 or img.shape[2] != 3:
         record.valid = False
         record.error = record.error or "unreadable_enhanced_image"
