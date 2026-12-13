@@ -50,6 +50,17 @@ In [`pipeline.py`](file:///D:/Projects/Sand%20Incubin/src/enhancement/pipeline.p
 
 *(Note: Values > 1.0 reflect CLAHE clip limit `1.35` amplifying background/grain micro-gradients; bilateral filter `d=5` removes minor sensor noise while slightly softening fine `edge` retention to `0.978–0.986`.)*
 
+#### Critical Metric Audit Verification ([`metrics.py`](file:///D:/Projects/Sand%20Incubin/src/enhancement/metrics.py), [`pipeline.py`](file:///D:/Projects/Sand%20Incubin/src/enhancement/pipeline.py#L480-L487))
+
+| Audit Question | Verified Code Behavior & Evidence |
+|---|---|
+| **Do metrics compare the correct input and output?** | **No.** `pipeline.py:486` passes `reference_bgr=contrast_res.image_bgr` (post-illumination, post-denoise, post-CLAHE) rather than `orig_bgr`. Stages 2.2–2.5 are completely omitted from `quality_report.csv`. |
+| **Are grid pixels & particle pixels excluded appropriately?** | **Partially flawed.** `metrics.py:145-146` excludes `grid_mask` dilated by `5×5` (`non_grid = ~grid_dil`), which drops all particles sitting on or crossing grid lines from detail retention while `compute_grid_suppression_metrics` (`metrics.py:30`) excludes `particle_protection_mask == 0`—which misses neutral crossing particles (`F-M2-02`). |
+| **Is the metric accidentally comparing an image with itself?** | **Effectively yes on non-grid regions.** `suppress_grid` only alters masked grid pixels, so `contrast_res.image_bgr` and `segmentation_ready` are pixel-identical across `~94%` (`non_grid`) of the frame—forcing `edge=1.0000`, `grad=1.0000`, `lap=1.0000` (`257/257`). |
+| **Is the metric insensitive to particle detail loss?** | **Yes.** Neither bilateral/CLAHE distortion nor grid-crossing particle erosion can trigger QA failure because non-grid pixels did not change in Step 2.6 and on-grid pixels are excluded from `non_grid`. Only the `(15, 15)` `boxFilter` in `local_contrast_retention` (`metrics.py:173-176`) bleeds across the 2 px collar (`0.845–0.962`). |
+| **Is resizing or interpolation hiding differences?** | **Yes in `_non_grid_ssim`.** `metrics.py:92-96` downsamples `ref_g` and `enh_g` by `0.5×` (`cv2.INTER_AREA`) whenever `min(h, w) >= 1024` (all `257` crops are `> 2500 px`), smoothing sub-2 px grain texture before SSIM, while `Sobel`/`Laplacian` run at `1:1`. |
+| **Are reported values physically & mathematically meaningful?** | **No.** Reporting `1.0000` retention across all `257` images is a tautological artifact of evaluating Step 2.6 over unchanged non-grid pixels and gives a false sense of zero enhancement distortion. |
+
 ### 2.3 Synthetic Grid & Crossing-Particle Experiment (`synth_m2_results.json`)
 
 Running full M2 (`gaussian` illumination + `bilateral` + `clahe` + `soft_suppression`) on a controlled synthetic `7 × 9` sheet (`1400×1800`) containing isolated `1–2 px` specks, medium grains, chromatic amber grains crossing lines, and neutral low-chroma quartz grains crossing lines/intersections:
